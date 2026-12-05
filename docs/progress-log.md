@@ -3,15 +3,16 @@
 Add a row at the top after every coding session.
 
 ## Current status
-- Current step: **0.4 — Deploy skeleton** (complete)
-- What works: scaffold (0.1 ✅), docs (0.2 ✅), ILMU client + latency test (0.3 ✅), deployed on Vercel at https://uni-bridge-ai-web-app.vercel.app (0.4 ✅)
+- Current step: **1.2 — PDF upload and extraction** (complete)
+- What works: scaffold/docs/deploy (0.1–0.4 ✅), ILMU client (0.3 ✅), `/api/extract` with unpdf: 10 MB limit, first 10 pages, truncation warning (1.2 ✅)
 - What's broken: nothing
-- Next up: 0.5
+- Next up: 1.3 (Rojaj Lecture Decoder) — also note 1.1 (landing/dashboard, Emy) appears not started
 
 ## Session log
 
 | Date | Step(s) | What got done | Problems / bugs | Next |
 |------|---------|---------------|-----------------|------|
+| 2026-12-05 | Den – 1.2 | unpdf + zod installed; `src/lib/pdf.ts` (`extractPdfText`: 10 pages cap, truncation warning, text cleanup, scan-PDF detection) + `POST /api/extract` (multipart, 413/415/400/422 error paths); tested with generated 13-page PDF: clean text, `truncated:true` + warning, warm requests 40–74 ms (well under 3 s); build passes | First cold dev request was ~4.9 s (Next.js on-demand compile) — warm latency is what counts; oversized/non-PDF/corrupt files all rejected with clear messages | 1.3 |
 | 2026-12-05 | Den – 0.4 | Deployment verified: homepage 200 with content, /ilmu-test 200, /api/ilmu-test streams a live ILMU reply from production ("OK" response) — confirms ILMU_API_KEY + ILMU_BASE_URL + ILMU_MODEL_FAST are set on Vercel. PR #1 (step 0.3) merged to main. | curl-grep matched "404" text in the homepage — it's the built-in not-found component inside the RSC payload, present in every Next.js app; not an actual error | 0.5 |
 | 2026-12-05 | Den – 0.3 | openai SDK added; `src/lib/ilmu.ts` with `streamChat` + `chatJSON` (fence-strip, retry once); `/api/ilmu-test` route + `/ilmu-test` page; streaming verified in browser (reply rendered, ~3.2 s); latency script `scripts/latency-test.mjs` run on 3 prompts | `ILMU_BASE_URL` shell env (`https://ilmu.invalid` from ILMUcode desktop) overrides .env.local in Next dev — run dev with `env -u ILMU_BASE_URL`; `ilmu-v3.1` 403 model_not_allowed (credit billing) | 0.4 |
 | 2026-12-05 | Den – 0.2 | AGENTS.md, .env.example, docs/ written from the planning PDFs (replaced generic auto-generated versions) | First scaffold attempt authored generic placeholder docs; replaced | 0.3 |
