@@ -3,15 +3,16 @@
 Add a row at the top after every coding session.
 
 ## Current status
-- Current step: **0.3 — ILMU client, contract and latency test** (not started)
-- What works: project scaffold (0.1 ✅), repo docs (0.2 ✅)
-- What's broken: nothing yet
-- Next up: 0.3 → 0.4
+- Current step: **0.3 — ILMU client, contract and latency test** (complete)
+- What works: scaffold (0.1 ✅), docs (0.2 ✅), lib/ilmu.ts contract (streamChat + chatJSON), streaming verified in browser via /ilmu-test page, latency test done for mini + v3.1
+- What's broken: nothing (v3.1 403 fixed by credit top-up)
+- Next up: 0.4
 
 ## Session log
 
 | Date | Step(s) | What got done | Problems / bugs | Next |
 |------|---------|---------------|-----------------|------|
+| 2026-12-05 | Den – 0.3 | openai SDK added; `src/lib/ilmu.ts` with `streamChat` + `chatJSON` (fence-strip, retry once); `/api/ilmu-test` route + `/ilmu-test` page; streaming verified in browser (reply rendered, ~3.2 s); latency script `scripts/latency-test.mjs` run on 3 prompts | `ILMU_BASE_URL` shell env (`https://ilmu.invalid` from ILMUcode desktop) overrides .env.local in Next dev — run dev with `env -u ILMU_BASE_URL`; `ilmu-v3.1` 403 model_not_allowed (credit billing) | 0.4 |
 | 2026-12-05 | Den – 0.2 | AGENTS.md, .env.example, docs/ written from the planning PDFs (replaced generic auto-generated versions) | First scaffold attempt authored generic placeholder docs; replaced | 0.3 |
 | 2026-12-05 | Den – 0.1 | Next.js 15.5 + React 19 + TypeScript + Tailwind v4 + shadcn/ui scaffolded, dev server verified | pnpm needs `corepack pnpm` or `~/.corepack-shim` PATH shim (no admin rights); scaffold via scaffold-tmp dir due to uppercase folder name | 0.2 |
 | 2026-12-05 | Planning | All 9 planning PDFs written and read; plan finalised | – | 0.1 |
@@ -20,8 +21,14 @@ Add a row at the top after every coding session.
 
 | Model | Settings | Time to first token (s) | Full response (s) | Notes |
 |-------|----------|------------------------|-------------------|-------|
-| ilmu-mini-v3.3 | default | – | – | |
-| ilmu-v3.1 | reasoning_effort: low | – | – | |
+| ilmu-mini-v3.3 | default | 0.22–0.62 | 0.87 / 1.06 / 1.80 | Prompts: recursion explainer, HTTP vs HTTPS, Big-O bullets ✅ |
+| ilmu-v3.1 | reasoning_effort: low | 0.16–0.27 | 0.66 / 0.60 / 1.65 | ✅ after credit top-up (2026-12-05); fastest TTFT of the two |
+| ilmu-glm-5.3-flash | default (stand-in while v3.1 was blocked) | 1.13–1.34 | 2.97 / 3.48 / 4.52 | ✅ works; close to mini |
+
+**Viva model decision (0.3):** both models are well under 2 s end-to-end, so latency is a wash;
+quality is close for short viva turns but ilmu-v3.1 costs more per token. Keeping
+**ilmu-mini-v3.3 for viva turns** (`ILMU_MODEL_FAST`) per plan — revisit only if viva answer
+quality disappoints in testing.
 
 ## Decisions log (newest first)
 
@@ -39,4 +46,5 @@ Add a row at the top after every coding session.
 
 | Bug | Where | Owner | Status |
 |-----|-------|-------|--------|
-| – | – | – | – |
+| ilmu-v3.1 403 model_not_allowed | console.ilmu.ai billing | Den | Fixed 2026-12-05 — credit topped up, latency test rerun, ILMU_MODEL_FAST restored to ilmu-mini-v3.3 |
+| ILMU_BASE_URL shell var (ILMUcode desktop, https://ilmu.invalid) overrides .env.local in Next dev → "Connection error" | local dev | Den | Workaround: `env -u ILMU_BASE_URL pnpm dev` |
