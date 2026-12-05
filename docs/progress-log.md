@@ -3,15 +3,16 @@
 Add a row at the top after every coding session.
 
 ## Current status
-- Current step: **1.3 — Rojak Lecture Decoder** (complete)
-- What works: 0.1–0.4 ✅, /api/extract (1.2 ✅), /api/decode streaming + two-panel /decoder UI (1.3 ✅ — CS sample decoded in 8.6 s in browser, both panels stream progressively)
+- Current step: **2.2 — Demo fallback** (complete)
+- What works: 0.1–0.4 ✅, 1.2 extract ✅, 1.3 decoder ✅, 2.2 fallback ✅ — CS sample decodes with the ILMU key removed (cached answer, 1.5 s, `x-demo-fallback: 1`)
 - What's broken: nothing
-- Next up: 1.4 (polisher, Emy) / 1.5 (viva, Abel); decoder PDF upload reuses /api/extract already
+- Next up: 2.3 prompt quality pass; polisher/viva fallbacks slot into `data/fallback/` when Emy/Abel need them
 
 ## Session log
 
 | Date | Step(s) | What got done | Problems / bugs | Next |
 |------|---------|---------------|-----------------|------|
+| 2026-12-05 | Den – 2.2 | `data/fallback/` structure: `index.ts` registry (feature → sampleId → FallbackEntry, `FALLBACK_AFTER_MS=20s`, `DEMO_FALLBACK` env gate) + `decoder.ts` with a real captured CS2040 answer; `/api/decode` now races the live call against 20 s and serves the cached stream (with `x-demo-fallback: 1` header + server log line) on error or timeout. Verified: ILMU key blank + `DEMO_FALLBACK=1` → CS sample decodes fully in browser in ~1.5 s from cache; non-sample text with dead key → clean 502 (no silent caching). Structure ready for polisher/viva entries. | Stale dev servers keep squatting port 3000 (had to kill PIDs twice) — check the "Port in use" warning and use the port Next.js actually prints | 2.3 / demo polish |
 | 2026-12-05 | Den – 1.3 | Decoder prompt `lib/prompts/decoder.ts` (one call → both parts, `=====EXAM_SUMMARY=====` separator); streaming `/api/decode` (ilmu-v3.1, reasoning low, [ILMU_ERROR] sentinel); `use-decoder-stream` hook + `DecoderPanel` + `DecoderWorkbench` at `/decoder` with PDF upload, CS sample button, Stop/Retry, elapsed timer. Browser-verified: both panels fill progressively (LRT analogy visible at t+4s), done at **8.6 s**; Exam Summary has proper exam-style bullets. Build passes. | Stale dev server (PID 4392) was squatting on port 3000 → curl hung 5 min against a dead server; killed it, retested on 3001. Reminder: always `env -u ILMU_BASE_URL pnpm dev` and check the port in the log | 1.4 / 1.5 |
 | 2026-12-05 | Den – 1.2 | unpdf + zod installed; `src/lib/pdf.ts` (`extractPdfText`: 10 pages cap, truncation warning, text cleanup, scan-PDF detection) + `POST /api/extract` (multipart, 413/415/400/422 error paths); tested with generated 13-page PDF: clean text, `truncated:true` + warning, warm requests 40–74 ms (well under 3 s); build passes | First cold dev request was ~4.9 s (Next.js on-demand compile) — warm latency is what counts; oversized/non-PDF/corrupt files all rejected with clear messages | 1.3 |
 | 2026-12-05 | Den – 0.4 | Deployment verified: homepage 200 with content, /ilmu-test 200, /api/ilmu-test streams a live ILMU reply from production ("OK" response) — confirms ILMU_API_KEY + ILMU_BASE_URL + ILMU_MODEL_FAST are set on Vercel. PR #1 (step 0.3) merged to main. | curl-grep matched "404" text in the homepage — it's the built-in not-found component inside the RSC payload, present in every Next.js app; not an actual error | 0.5 |

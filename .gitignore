@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 test-sample.pdf
+
+# .env.example documents required vars; real secrets stay in .env.local (still ignored)
+!.env.example
