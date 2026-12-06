@@ -47,12 +47,14 @@ export async function POST(req: Request) {
     const stream = streamChat({
       model: modelFast(),
       messages: vivaTurnMessages({ persona, language, context, transcript }),
+      signal: req.signal,
     });
-    await stream.next(); // touch the first token so key/permission errors throw here
+    const first = await stream.next(); // touch the first token so key/permission errors throw here
 
     return new Response(
       new ReadableStream<string>({
         async start(controller) {
+          if (!first.done) controller.enqueue(first.value);
           try {
             for await (const delta of stream) controller.enqueue(delta);
           } catch {

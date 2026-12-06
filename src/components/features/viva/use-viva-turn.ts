@@ -50,8 +50,14 @@ export function useVivaTurn() {
     setState(INITIAL);
   }, []);
 
+  /** `transcriptOverride` is the transcript as of THIS request, used when
+   * `answer()` records a new turn and asks the next question in one go. */
   const ask = useCallback(
-    async (input: { persona: VivaPersona; language: VivaLanguage; context: string }) => {
+    async (
+      input: { persona: VivaPersona; language: VivaLanguage; context: string },
+      transcriptOverride?: VivaTurn[],
+    ) => {
+      const transcript = transcriptOverride ?? state.transcript;
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -72,7 +78,7 @@ export function useVivaTurn() {
             persona: input.persona,
             language: input.language,
             context: input.context,
-            transcript: state.transcript,
+            transcript,
           }),
           signal: controller.signal,
         });
@@ -127,21 +133,21 @@ export function useVivaTurn() {
     [state.transcript],
   );
 
-  /** Submit the student's answer to the last streamed question and ask the next one. */
+  /** Submit the student's answer to the last streamed question and ask the next one.
+   * The transcript is computed once and used for both state and the request. */
   const answer = useCallback(
     async (answerText: string, input: { persona: VivaPersona; language: VivaLanguage; context: string }) => {
-      setState((s) => {
-        const last = s.messages[s.messages.length - 1];
-        if (last?.role !== "examiner" || !last.text.trim()) return s;
-        return {
-          ...s,
-          messages: [...s.messages, { role: "student", text: answerText }],
-          transcript: [...s.transcript, { question: last.text, answer: answerText }],
-        };
-      });
-      await ask(input);
+      const last = state.messages[state.messages.length - 1];
+      if (last?.role !== "examiner" || !last.text.trim()) return;
+      const nextTranscript = [...state.transcript, { question: last.text, answer: answerText }];
+      setState((s) => ({
+        ...s,
+        messages: [...s.messages, { role: "student", text: answerText }],
+        transcript: nextTranscript,
+      }));
+      await ask(input, nextTranscript);
     },
-    [ask],
+    [ask, state.messages, state.transcript],
   );
 
   return { state, ask, answer, stop, reset };
