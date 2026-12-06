@@ -22,7 +22,7 @@ export default async function PolisherPage({
     <AppShell>
       <PolisherWorkbench
         initialText={isPolisherSample ? sample.text : ""}
-        initialTarget={isPolisherSample ? (sample.defaults?.polisherTarget ?? "bm-tinggi") : "bm-tinggi"}
+        initialTarget={isPolisherSample ? (sample.defaults?.polisherTarget ?? "formal-malay") : "formal-malay"}
       />
     </AppShell>
   );

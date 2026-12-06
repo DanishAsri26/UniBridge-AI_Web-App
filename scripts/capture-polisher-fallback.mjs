@@ -10,7 +10,7 @@ if (!text) throw new Error("could not extract sample text");
 const res = await fetch(url, {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ text, target: "bm-tinggi", textType: "essay" }),
+  body: JSON.stringify({ text, target: "formal-malay", textType: "essay" }),
 });
 if (!res.ok) {
   console.error("polish failed:", res.status, await res.text());

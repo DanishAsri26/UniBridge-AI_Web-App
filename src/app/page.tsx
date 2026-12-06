@@ -8,7 +8,7 @@ import { getFeature } from "@/components/layout/features";
  */
 const TILE_LINES: Record<string, string> = {
   decoder: "English lectures in, Manglish explanations and exam summaries out.",
-  polisher: "Rough Manglish notes into BM Tinggi or Academic English.",
+  polisher: "Rough Manglish notes into Formal Malay or Academic English.",
   viva: "Practise your FYP viva with a friendly tutor or a strict panel.",
 };
 
@@ -27,7 +27,7 @@ export default function Home() {
             Faham rojak, <span lang="ms">hantar formal.</span>
           </h1>
           <p className="text-body text-ink-2 max-w-[70ch]">
-            Understand lectures in Manglish. Submit in BM Tinggi or Academic English.
+            Understand lectures in Manglish. Submit in Formal Malay or Academic English.
           </p>
         </header>
 

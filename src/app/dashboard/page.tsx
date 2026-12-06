@@ -17,7 +17,7 @@ export default function DashboardPage() {
             Faham rojak, <span lang="ms">hantar formal.</span>
           </h1>
           <p className="text-body text-ink-2 max-w-[70ch]">
-            Understand lectures in Manglish. Submit in BM Tinggi or Academic English.
+            Understand lectures in Manglish. Submit in Formal Malay or Academic English.
           </p>
         </div>
         <SampleGrid />

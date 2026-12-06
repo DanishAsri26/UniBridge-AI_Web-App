@@ -6,7 +6,7 @@ Six flows. **Flow A (judge demo) is top priority:** one click, no sign-in, under
 1. Judge clicks **Try Demo Mode** on the landing page.
 2. Dashboard shows 3 sample cards: CS lecture slides, MPU essay draft, FYP abstract.
 3. CS slides → Lecture Decoder pre-filled → Decode → Manglish breakdown + English summary stream side by side.
-4. MPU draft → Register Polisher → BM Tinggi → side-by-side result with vocabulary highlights.
+4. MPU draft → Register Polisher → Formal Malay → side-by-side result with vocabulary highlights.
 5. FYP abstract → Viva Simulator → Strict FYP Panel → 3 questions → scorecard.
 End state: all three MVP features tried in under 5 minutes.
 
@@ -17,7 +17,7 @@ Email checked for `.edu.my`. Non-`.edu.my` → error + Demo Mode link. `.edu.my`
 Upload PDF / paste text / pick sample → validate (PDF or ≤10 MB; >10 pages warns) → server extracts text → two streaming panels: **Penjelasan Rojak** (Manglish/casual BM with Malaysian analogies) and **Exam Summary** (clean English). ILMU fails → Retry button, input kept.
 
 ## Flow D: Academic Register Polisher
-Paste rough notes → pick target (BM Tinggi / Academic English) + text type → Polish → side-by-side original/polished + vocabulary panel (casual → formal, with reason).
+Paste rough notes → pick target (Formal Malay / Academic English) + text type → Polish → side-by-side original/polished + vocabulary panel (casual → formal, with reason).
 
 ## Flow E: Viva Simulator
 Upload abstract/slides / paste / sample → pick persona (Friendly Tutor / Strict FYP Panel) + language → 3 streamed Q&A turns → scorecard: clarity score per answer (1–10), overall score, 3 tips.

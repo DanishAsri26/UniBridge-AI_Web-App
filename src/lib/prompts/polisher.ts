@@ -10,7 +10,7 @@ import type { PolisherTarget } from "@/data/samples";
  * split the stream with the same simple parsing as the decoder.
  *
  * Fixed system prompt first, user content last → automatic prompt caching.
- * Register rules follow AGENTS.md: BM Tinggi follows DBP terminology (glossary
+ * Register rules follow AGENTS.md: Formal Malay follows DBP terminology (glossary
  * pinned below), never word-for-word translation.
  */
 
@@ -21,17 +21,17 @@ export const polishInputSchema = z.object({
     .string()
     .min(1, "Text is empty.")
     .max(12_000, "Text is longer than 12,000 characters."),
-  target: z.enum(["bm-tinggi", "academic-english"] as const satisfies [PolisherTarget, PolisherTarget]),
+  target: z.enum(["formal-malay", "academic-english"] as const satisfies [PolisherTarget, PolisherTarget]),
   textType: z.enum(["essay", "assignment", "email", "notes"]).default("essay"),
 });
 
 export type PolishInput = z.infer<typeof polishInputSchema>;
 
 const TARGET_RULES: Record<PolisherTarget, string> = {
-  "bm-tinggi": `Target register: Bahasa Melayu Tinggi — formal academic register.
+  "formal-malay": `Target register: Formal Malay (Bahasa Melayu Tinggi register) — formal academic Malay.
 - Follow Dewan Bahasa dan Pustaka (DBP) terminology and spelling.
 - No English words when a DBP term exists (the glossary below is the minimum; apply the same principle everywhere).
-- Never translate word for word: rewrite the sentence so it reads as naturally formal BM written by an educated Malaysian, not as translated slang.
+- Never translate word for word: rewrite the sentence so it reads as naturally formal Malay written by an educated Malaysian, not as translated slang.
 - Keep the student's meaning and structure: headings stay headings, paragraphs stay paragraphs, lists stay lists.`,
   "academic-english": `Target register: formal academic English.
 - No contractions (write "do not", not "don't"), no slang, no casual fillers.
@@ -49,11 +49,11 @@ const SYSTEM_PROMPT = `You are the Academic Register Polisher inside UniBridge A
 
 A student gives you rough Manglish / casual text. You rewrite it into the target register chosen by the student.
 
-${TARGET_RULES["bm-tinggi"]}
+${TARGET_RULES["formal-malay"]}
 
 ${TARGET_RULES["academic-english"]}
 
-DBP glossary (casual → formal; use the formal term in BM Tinggi output):
+DBP glossary (casual → formal; use the formal term in Formal Malay output):
 pasal → mengenai | kena → perlu | banyak gila → amat ketara / sangat banyak | so → oleh itu | actually → sebenarnya | takde → tiada | je → sahaja | jugak → juga | budak-budak → kanak-kanak / pelajar | member → rakan | lepak → berkumpul | open house → rumah terbuka | judge → menilai | group assignment → tugasan berkumpulan | first → pertama
 
 Output format (plain text, no markdown fences, no JSON):
@@ -76,7 +76,7 @@ export function polisherMessages(input: PolishInput): ChatMessage[] {
   const targetLine =
     input.target === "academic-english"
       ? TARGET_RULES["academic-english"]
-      : TARGET_RULES["bm-tinggi"];
+      : TARGET_RULES["formal-malay"];
 
   return [
     { role: "system", content: SYSTEM_PROMPT },
