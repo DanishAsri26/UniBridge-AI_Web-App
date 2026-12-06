@@ -59,23 +59,25 @@ quality disappoints in testing.
 The demo/rehearsal key is the one configured on Vercel (Deployment → Settings →
 Environment Variables → `ILMU_API_KEY`). It has credit; personal keys may not.
 
+**How the key is shared (decided 2026-12-07, Option B — no Vercel access needed):**
+Den copies the `ILMU_API_KEY` value from the Vercel dashboard (Project → Settings →
+Environment Variables) and shares it in the team's private chat. Each teammate pastes
+it into their own `.env.local`. Do not ask Vercel for access just to test.
+
 **To test locally with the team key:**
 
-1. Get the key — either
-   - Vercel dashboard: you need the project's **admin** to copy the value of
-     `ILMU_API_KEY` from Settings → Environment Variables (values are hidden from
-     non-admins), **or**
-   - Vercel CLI: `npx vercel login` (once), then `npx vercel env pull .env.vercel`
-     inside the repo — this downloads all production env vars into a local file.
+1. Get the key from the team chat (see above). If you can't find it, ask Den.
 2. Use it in `.env.local` — replace your personal `ILMU_API_KEY=` line with the team
-   key value (`.env.vercel` is gitignored; never copy it into a tracked file).
+   key value. Never put it in any tracked/committed file.
 3. Run the dev server the usual way: `env -u ILMU_BASE_URL pnpm dev`
    (the `ILMU_BASE_URL` shell override breaks dev otherwise — see Known bugs).
-4. Quick check that it works: `curl -s https://uni-bridge-ai-web-app.vercel.app/api/ilmu-test`
-   or any feature page — if replies stream, the key is good.
+4. Quick check that it works: open any feature page or
+   `curl -s https://uni-bridge-ai-web-app.vercel.app/api/ilmu-test` —
+   if replies stream, the key is good.
 
-**Rules:** never commit the key or `.env.vercel`; if a key leaks, rotate it in
-console.ilmu.ai immediately and update Vercel. The `.edu.my`/auth and database parts
+**Rules:** never commit the key, share it only in the private team chat, and don't
+paste it into screenshots or issues. If it leaks publicly, rotate it in
+console.ilmu.ai immediately and update the Vercel env var. Auth and database parts
 don't depend on the ILMU key, only the AI features do.
 
 ## Known bugs
