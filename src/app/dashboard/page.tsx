@@ -1,0 +1,27 @@
+import { AppShell } from "@/components/layout/app-shell";
+import { DashboardRightPanel } from "@/components/layout/dashboard-right-panel";
+import { DemoModePill } from "@/components/layout/demo-mode-pill";
+import { SampleGrid } from "./sample-grid";
+
+/**
+ * Dashboard (Flow A step 2, design guide section 4): the first screen judges
+ * see after Try Demo Mode. Works with no login and no database.
+ */
+export default function DashboardPage() {
+  return (
+    <AppShell rightPanel={<DashboardRightPanel />}>
+      <div className="flex flex-col gap-8">
+        <DemoModePill />
+        <div className="flex flex-col gap-4">
+          <h1 className="text-display">
+            Faham rojak, <span lang="ms">hantar formal.</span>
+          </h1>
+          <p className="text-body text-ink-2 max-w-[70ch]">
+            Understand lectures in Manglish. Submit in BM Tinggi or Academic English.
+          </p>
+        </div>
+        <SampleGrid />
+      </div>
+    </AppShell>
+  );
+}
