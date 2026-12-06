@@ -23,7 +23,7 @@ export default function Home() {
           <Image
             src="/assets/logo/unibridge-logo.png"
             alt="UniBridge AI logo"
-            width={220}
+            width={440}
             height={220}
             className="object-contain"
             priority
