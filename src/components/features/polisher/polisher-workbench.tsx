@@ -64,7 +64,7 @@ export function PolisherWorkbench({
             )}
           </div>
           <p className="text-small text-ink-2">
-            Rough Manglish or English → formal BM Tinggi or Academic English, side by side.
+            Rough Manglish or English → formal Malay or Academic English, side by side.
           </p>
         </div>
         <RegisterToggle value={target} onChange={setTarget} disabled={busy} />

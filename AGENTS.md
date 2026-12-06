@@ -61,7 +61,7 @@ docs/user-flows.md) is the top priority.
 ## Prompt and language rules
 - All prompts live in lib/prompts/, never inline in routes or components
 - State the register explicitly ("Bahasa Melayu Tinggi / formal" vs "bahasa santai / Manglish")
-- BM Tinggi follows Dewan Bahasa dan Pustaka (DBP) terminology; pin key terms with a
+- Formal Malay follows Dewan Bahasa dan Pustaka (DBP) terminology; pin key terms with a
   glossary in the system prompt; no word-for-word translation from English
 - Manglish explanations sound like a friendly senior student: natural code-switching,
   Malaysian analogies (mamak, LRT, pasar malam, PTPTN...), no vulgar slang

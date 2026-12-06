@@ -30,6 +30,6 @@ export const VIVA_LATEST_SCORE = "8.5 / 10";
 
 export const RECENT_ITEMS: readonly RecentItem[] = [
   { title: "Graph Traversal", detail: "Decoded · 10 min ago" },
-  { title: "Essay intro", detail: "BM Tinggi · 1 h ago" },
+  { title: "Essay intro", detail: "Formal Malay · 1 h ago" },
   { title: "Viva round 5", detail: "8.5 / 10 · 2 h ago" },
 ];

@@ -8,7 +8,7 @@ import type { PolisherTarget } from "@/data/samples";
  * move between the two options, the choice stays visible after polishing.
  */
 const OPTIONS: { value: PolisherTarget; label: string }[] = [
-  { value: "bm-tinggi", label: "BM Tinggi" },
+  { value: "formal-malay", label: "Formal Malay" },
   { value: "academic-english", label: "Academic English" },
 ];
 

@@ -76,7 +76,7 @@ export function PolishDiff({
             aria-live={streaming ? "polite" : undefined}
           >
             <div
-              lang={target === "bm-tinggi" ? "ms" : "en"}
+              lang={target === "formal-malay" ? "ms" : "en"}
               className="text-body text-ink max-w-[70ch] whitespace-pre-wrap"
             >
               {polished ? (
