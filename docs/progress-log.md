@@ -3,10 +3,10 @@
 Add a row at the top after every coding session.
 
 ## Current status
-- Current step: **2.2 — Demo fallback** (complete)
-- What works: 0.1–0.4 ✅, 1.2 extract ✅, 1.3 decoder ✅, 2.2 fallback ✅ — CS sample decodes with the ILMU key removed (cached answer, 1.5 s, `x-demo-fallback: 1`)
+- Current step: **Phase 1 core features** (in progress)
+- What works: 0.1–0.5 ✅ (scaffold, docs, ILMU client, deploy, samples), 1.2 extract ✅, 1.3 decoder ✅, 2.2 decoder fallback ✅, design guide ✅ (`docs/design-guide.md`)
 - What's broken: nothing
-- Next up: 2.3 prompt quality pass; polisher/viva fallbacks slot into `data/fallback/` when Emy/Abel need them
+- Next up: 1.1 landing/dashboard (Emy), 1.4 polisher (Emy), 1.5 viva chat + 0.6 Supabase (Abel); Den: swap `SAMPLE_LECTURE` in `DecoderWorkbench` for `getSample("cs-lecture-graphs")`
 
 ## Session log
 
