@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { VIVA_MAX_QUESTIONS, VIVA_PERSONA_LABELS, VIVA_MAX_ANSWER_CHARS, type VivaPersona } from "@/lib/prompts/viva";
+import { VIVA_MAX_QUESTIONS, VIVA_PERSONA_LABELS, VIVA_MAX_ANSWER_CHARS, type VivaPersona, type VivaScore } from "@/lib/prompts/viva";
 import type { useVivaTurn } from "./use-viva-turn";
+import { VivaScorecard, VivaScorecardSkeleton } from "./viva-scorecard";
 
 type VivaChatProps = {
   persona: VivaPersona;
@@ -12,6 +13,16 @@ type VivaChatProps = {
   onAnswer: (answer: string) => void;
   onStop: () => void;
   onRetry: () => void;
+  /** Scorecard (step 1.6): rendered in the "Round complete" slot. */
+  score: {
+    status: "idle" | "scoring" | "done" | "error";
+    score: VivaScore | null;
+    error: string;
+    onRetryScore: () => void;
+    onTryAgain: () => void;
+    onSwitchPersona: () => void;
+  };
+  materialTitle: string;
 };
 
 /**
@@ -19,7 +30,7 @@ type VivaChatProps = {
  * bubbles right-aligned white, progress bar with "Question X of 3" always
  * visible, and a normal textarea answer box.
  */
-export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry }: VivaChatProps) {
+export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry, score, materialTitle }: VivaChatProps) {
   const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -43,7 +54,7 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry }: Vi
 
   function send() {
     const text = draft.trim();
-    if (!text || !canAnswer) return;
+    if (text.length < 8 || !canAnswer) return;
     setDraft("");
     onAnswer(text);
   }
@@ -127,13 +138,17 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry }: Vi
             maxLength={VIVA_MAX_ANSWER_CHARS}
           />
           <div className="flex items-center gap-2">
-            <Button size="sm" disabled={!draft.trim() || busy} onClick={send}>
+            <Button size="sm" disabled={draft.trim().length < 8 || busy} onClick={send}>
               Send answer
             </Button>
             <span className={`text-xs ${draft.length >= VIVA_MAX_ANSWER_CHARS ? "text-red-600" : "text-muted-foreground"}`}>
               {draft.length}/{VIVA_MAX_ANSWER_CHARS}
             </span>
-            <span className="text-xs text-muted-foreground">⌘/Ctrl + Enter to send</span>
+            <span className="text-xs text-muted-foreground">
+              {draft.trim().length < 8
+                ? "Write at least 8 characters before sending."
+                : "⌘/Ctrl + Enter to send"}
+            </span>
           </div>
         </div>
       )}
@@ -145,10 +160,29 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry }: Vi
       )}
 
       {roundOver && (
-        <p className="rounded-2xl border p-4 text-sm text-muted-foreground">
-          Round complete with {VIVA_PERSONA_LABELS[persona]}.
-          The scorecard will appear here in step 1.6.
-        </p>
+        <div className="space-y-3">
+          {score.status === "scoring" && <VivaScorecardSkeleton />}
+          {score.status === "error" && (
+            <p className="rounded-field border border-line bg-panel p-3 text-sm text-ink">
+              {score.error}{" "}
+              <button className="underline" onClick={score.onRetryScore}>
+                Retry
+              </button>{" "}
+              — your answers are kept.
+            </p>
+          )}
+          {score.status === "done" && score.score && (
+            <VivaScorecard
+              persona={persona}
+              language={state.messages.find((m) => m.role === "examiner")?.language ?? "en"}
+              score={score.score}
+              transcript={state.transcript}
+              materialTitle={materialTitle}
+              onTryAgain={score.onTryAgain}
+              onSwitchPersona={score.onSwitchPersona}
+            />
+          )}
+        </div>
       )}
     </div>
   );

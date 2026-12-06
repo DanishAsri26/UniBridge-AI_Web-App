@@ -13,6 +13,8 @@ export type VivaSetup = {
 
 type VivaSetupFormProps = {
   started: boolean;
+  /** Pre-filled material (used by "Switch persona" so the text is kept). */
+  initialContext?: string;
   onStart: (setup: VivaSetup) => void;
 };
 
@@ -20,10 +22,10 @@ type VivaSetupFormProps = {
  * Setup: paste material, pick persona and language, start the viva.
  * Hidden once the round starts (the chat takes over).
  */
-export function VivaSetupForm({ started, onStart }: VivaSetupFormProps) {
+export function VivaSetupForm({ started, initialContext, onStart }: VivaSetupFormProps) {
   const [persona, setPersona] = useState<VivaPersona>("friendly");
   const [language, setLanguage] = useState<VivaLanguage>("en");
-  const [context, setContext] = useState("");
+  const [context, setContext] = useState(initialContext ?? "");
   const tooLong = context.length > VIVA_MAX_CONTEXT_CHARS;
 
   if (started) return null;
