@@ -23,12 +23,11 @@ export default function Home() {
           <Image
             src="/assets/logo/unibridge-logo.png"
             alt="UniBridge AI logo"
-            width={56}
-            height={56}
-            className="rounded-field object-contain"
+            width={440}
+            height={220}
+            className="object-contain"
             priority
           />
-          <p className="text-label text-ink-2 uppercase">UniBridge AI</p>
           <h1 className="text-display">
             Faham rojak, <span lang="ms">hantar formal.</span>
           </h1>
