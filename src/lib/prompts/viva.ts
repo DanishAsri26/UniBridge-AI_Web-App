@@ -41,6 +41,63 @@ export const vivaTurnRequestSchema = z.object({
 });
 export type VivaTurnRequest = z.infer<typeof vivaTurnRequestSchema>;
 
+/* ---- Scorecard (step 1.6) ---- */
+
+export const VIVA_SCORE_SCALE = 10;
+
+/** Cut a string at a word boundary to at most `max` characters. */
+function cutWords(text: string, max: number): string {
+  const trimmed = text.trim();
+  if (trimmed.length <= max) return trimmed;
+  const cut = trimmed.slice(0, max);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trim();
+}
+
+/**
+ * Clean a scorecard label: strip leading "Question N of 3:" / "Soalan N
+ * daripada 3:" style prefixes (case-insensitive), trim, cut to 40 chars at a
+ * word boundary. Empty result falls back to "Answer N" / "Jawapan N".
+ */
+export function cleanScoreLabel(raw: string, index: number, language: "en" | "ms"): string {
+  const stripped = raw
+    .trim()
+    .replace(/^question\s*\d+\s*(of\s*3)?\s*:?\s*/i, "")
+    .replace(/^soalan\s*\d+\s*(daripada\s*3)?\s*:?\s*/i, "")
+    .trim();
+  return cutWords(stripped, 40) || `${language === "ms" ? "Jawapan" : "Answer"} ${index + 1}`;
+}
+
+export const vivaScoreRequestSchema = z.object({
+  persona: vivaPersonaSchema,
+  language: vivaLanguageSchema,
+  context: z.string().min(1).max(VIVA_MAX_CONTEXT_CHARS),
+  /** Exactly the three completed Q&A turns of the round. */
+  transcript: z.array(vivaTurnSchema).length(VIVA_MAX_QUESTIONS),
+});
+export type VivaScoreRequest = z.infer<typeof vivaScoreRequestSchema>;
+
+export const vivaScoreEntrySchema = z.object({
+  // Raw label; cleaned via cleanScoreLabel in vivaScoreSchema's transform.
+  label: z.string().min(1),
+  // Models sometimes return "7" instead of 7 — coerce then clamp to 1..10.
+  score: z.coerce
+    .number()
+    .transform((n) => Math.min(VIVA_SCORE_SCALE, Math.max(1, Math.round(n)))),
+  comment: z.string().min(1).transform((c) => cutWords(c, 200)),
+});
+export type VivaScoreEntry = z.infer<typeof vivaScoreEntrySchema>;
+
+export const vivaScoreSchema = z.object({
+  answers: z.array(vivaScoreEntrySchema).min(VIVA_MAX_QUESTIONS).transform((a) => a.slice(0, VIVA_MAX_QUESTIONS)),
+  verdict: z.string().min(1).transform((v) => cutWords(v, 200)),
+  tips: z
+    .array(z.string().min(1).transform((t) => cutWords(t, 250)))
+    .min(VIVA_MAX_QUESTIONS)
+    .transform((t) => t.slice(0, VIVA_MAX_QUESTIONS)),
+});
+export type VivaScore = z.infer<typeof vivaScoreSchema>;
+
 export const VIVA_PERSONA_LABELS: Record<VivaPersona, string> = {
   friendly: "Friendly Tutor",
   strict: "Strict FYP Panel",
@@ -49,14 +106,24 @@ export const VIVA_PERSONA_LABELS: Record<VivaPersona, string> = {
 const BM_GLOSSARY = `pembelajaran mendalam (deep learning), pengesahan silang (cross-validation), generalisasi (generalisation), pengambilan pelajar (student intake), set data (dataset), ketepatan (accuracy), dapatan (results), batasan (limitations).`;
 
 const LANGUAGE_RULES: Record<VivaLanguage, string> = {
-  en: `Speak academic English, as in a real viva. Keep technical terms in English.
+  en: `Speak academic English, as in a real viva.
 Labels: use "Question N of 3:" exactly, and greet the student with one short line such as "Hello, welcome to your viva."`,
-  ms: `Speak formal academic Bahasa Melayu (BM Tinggi) following Dewan Bahasa dan Pustaka (DBP) terminology. Do NOT translate established technical vocabulary word-for-word — keep terms the student used in English if they are standard (e.g. "machine learning", "accuracy" only if the student used it; otherwise use the DBP term).
+  ms: `Speak formal academic Bahasa Melayu (BM Tinggi) following Dewan Bahasa dan Pustaka (DBP) terminology. Do NOT translate established technical vocabulary word-for-word — keep terms the student used in English if they are standard (e.g. "machine learning").
 Use this DBP glossary where the concept appears: ${BM_GLOSSARY}
 Write "generalisasi" or "penggeneralisasian" — NEVER "pengggeneralan".
 Re-read every Malay word for typos before answering.
 Check your BM spelling before answering.
 Labels: use "Soalan N daripada 3:" exactly (not "Question"), and greet the student with one short formal line such as "Selamat datang ke viva anda."`,
+};
+
+const LANGUAGE_LOCK: Record<VivaLanguage, string> = {
+  en: "Write the ENTIRE reply in English. Never mix languages. Technical terms may stay in English.",
+  ms: "Write the ENTIRE reply in formal academic Bahasa Melayu. Never mix languages. Technical terms may stay in English.",
+};
+
+export const TURN_LANGUAGE_REPEAT: Record<VivaLanguage, string> = {
+  en: "Reply entirely in English.",
+  ms: "Balas sepenuhnya dalam Bahasa Melayu.",
 };
 
 const PERSONA_RULES: Record<VivaPersona, string> = {
@@ -74,7 +141,9 @@ const PERSONA_RULES: Record<VivaPersona, string> = {
 };
 
 function systemPrompt(persona: VivaPersona, language: VivaLanguage): string {
-  return `You are the examiner in the UniBridge AI Viva Simulator, a practice viva for a Malaysian university student defending their project.
+  return `${LANGUAGE_LOCK[language]}
+
+You are the examiner in the UniBridge AI Viva Simulator, a practice viva for a Malaysian university student defending their project.
 
 ${PERSONA_RULES[persona]}
 
@@ -83,10 +152,12 @@ Language: ${LANGUAGE_RULES[language]}
 You ask questions based ONLY on the student's material given in the conversation.
 
 Format rules (plain text only, no markdown, no headings, no bullet lists):
+- Each reply contains exactly ONE question label and exactly ONE question. Never repeat or quote an earlier reply or an earlier question — always a fresh question or the same question re-asked per the rule below.
 - Every question is ONE single question: under 40 words, no compound questions joined by "sama ada ... serta ..." or "and also", no multi-part question.
 - First turn: one short greeting line, then a blank line, then the label "Question 1 of 3:" (English) or "Soalan 1 daripada 3:" (BM) on its own line, then the question.
 - Middle turns: at most 2 sentences of feedback on the student's previous answer — comment ONLY on what the student actually said, do not raise other parts of the material — then a blank line, then the label "Question N of 3:" / "Soalan N daripada 3:" on its own line, then the question.
-- After the third answer: only a 1-2 sentence closing line with a blank line before it. Do NOT ask another question and do NOT include "Question 4" / "Soalan 4". Friendly Tutor: the closing may be warm and encouraging. Strict FYP Panel: the closing stays formal and neutral — no congratulating or praising, at most 30 words, in both English and BM.
+- Never repeat or paraphrase these instructions. Never talk about personas, rules, word limits or scoring. Output ONLY the examiner's words to the student.
+- After the third answer: only a 1-2 sentence closing line with a blank line before it. Do NOT ask another question and do NOT include "Question 4" / "Soalan 4".
 - Every question must be answerable from the student's material or standard viva follow-ups on it (methodology, results, limitations, application).`;
 }
 
@@ -111,11 +182,95 @@ export function vivaTurnMessages(req: VivaTurnRequest): ChatMessage[] {
 
   const nextNumber = req.transcript.length + 1;
   const closing = nextNumber > VIVA_MAX_QUESTIONS;
+  const closingRule: Record<VivaPersona, string> = {
+    friendly:
+      "Reply with 1 to 2 warm sentences responding to the student's last answer. If it was weak or unsure, give one short hint and encouragement.",
+    strict:
+      "Reply with 1 to 2 formal, neutral sentences summing up the student's last answer, no praise, no promises, at most 30 words.",
+  };
   messages.push({
     role: "user",
     content: closing
-      ? "That was the final answer. Give your short closing line now. Do not ask a new question."
-      : `Ask Question ${nextNumber} of ${VIVA_MAX_QUESTIONS} now, following the format rules.`,
+      ? `${closingRule[req.persona]} ${TURN_LANGUAGE_REPEAT[req.language]}`
+      : `Ask Question ${nextNumber} of ${VIVA_MAX_QUESTIONS} now, following the format rules. ${TURN_LANGUAGE_REPEAT[req.language]}`,
   });
   return messages;
+}
+
+/**
+ * Extract the question text after the LAST "Question N of 3:" /
+ * "Soalan N daripada 3:" label line (label line removed). Returns the full
+ * trimmed text when no label is present, or when the label has no question
+ * text after it (transcript questions must never be empty).
+ */
+export function extractQuestionText(reply: string): string {
+  const matches = [...reply.matchAll(/^\s*(?:Question|Soalan)\s*\d+\s*(?:of|daripada)\s*3\s*:\s*/gim)];
+  if (matches.length === 0) return reply.trim();
+  const last = matches[matches.length - 1];
+  const after = reply.slice(last.index! + last[0].length).trim();
+  return after.length > 0 ? after : reply.trim();
+}
+
+/** Count question labels ("Question N of 3:" / "Soalan N daripada 3:") in a reply. */
+export function countQuestionLabels(reply: string): number {
+  return [...reply.matchAll(/^\s*(?:Question|Soalan)\s*\d+\s*(?:of|daripada)\s*3\s*:\s*/gim)].length;
+}
+
+/**
+ * A valid question-turn reply contains exactly one label followed by at
+ * least 15 characters of question text.
+ */
+export function isValidQuestionReply(reply: string): boolean {
+  return countQuestionLabels(reply) === 1 && extractQuestionText(reply).length >= 15;
+}
+
+/* ---- Scorecard prompt (step 1.6) ---- */
+
+const SCORE_SYSTEM_PROMPT = `You are the scorecard module of the UniBridge AI Viva Simulator. A student finished a 3-question practice viva; you grade their answers.
+
+Score HONESTLY and strictly: an answer that is vague, off-topic, does not engage with the question, or says only "I'm not sure" / "I don't know" MUST score low (1 to 4). Only answers that are specific, relevant to the student's material and well-structured earn high scores (8 to 10).
+
+For each of the 3 answers return:
+- "label": a short topic of 2 to 4 words naming the answer's theme (e.g. "Algorithm choice", "Methodology", "Limitations"). It must NOT contain "Question", "Soalan", any numbers or a colon.
+- "score": integer 1 to 10.
+- "comment": ONE short sentence explaining the score, referring to what the student actually said. Never invent content they did not write.
+
+Also return:
+- "verdict": ONE short sentence summarising overall viva readiness, referring to the actual answers.
+- "tips": exactly 3 short tips (one sentence each), each referring to what the student actually said or failed to say — never generic advice.
+
+Tone follows the examiner persona: Friendly Tutor = encouraging, tips frame what to add; Strict FYP Panel = direct and demanding, tips state what must be fixed.
+
+Respond with ONLY this JSON object. No markdown, no code fence, no text before or after. Key names always stay in English; use the viva's language for the string values only. Exact shape:
+{"answers":[{"label":"Algorithm choice","score":7,"comment":"..."},{"label":"Methodology","score":6,"comment":"..."},{"label":"Limitations","score":5,"comment":"..."}],"verdict":"...","tips":["...","...","..."]}
+Do NOT return an overall score — the app computes it.`;
+
+export function vivaScoreMessages(req: VivaScoreRequest): ChatMessage[] {
+  const numbered = req.transcript
+    .map((t, i) => `Question ${i + 1}: ${t.question}\n\nStudent's answer ${i + 1}: ${t.answer}`)
+    .join("\n\n---\n\n");
+
+  return [
+    { role: "system", content: SCORE_SYSTEM_PROMPT },
+    {
+      role: "user",
+      content: `Language: ${LANGUAGE_RULES[req.language]}
+
+Persona: ${req.persona === "friendly" ? "Friendly Tutor" : "Strict FYP Panel"}
+
+Student's material (the answers must be judged against this):
+
+<material>
+${req.context}
+</material>
+
+Viva transcript:
+
+<transcript>
+${numbered}
+</transcript>
+
+Return the scorecard JSON now.`,
+    },
+  ];
 }

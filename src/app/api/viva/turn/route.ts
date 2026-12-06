@@ -30,9 +30,9 @@ export async function POST(req: Request) {
   const { persona, language, context, transcript } = parsed.data;
 
   // Out-of-order / incomplete transcripts: every prior turn must have an answer.
-  if (transcript.some((t) => !t.answer.trim())) {
+  if (transcript.some((t) => !t.answer.trim() || !t.question.trim())) {
     return Response.json(
-      { error: "Transcript is out of order — an answer is missing." },
+      { error: "Conversation is out of order. Please start over." },
       { status: 400 },
     );
   }
@@ -43,10 +43,15 @@ export async function POST(req: Request) {
     );
   }
 
+  console.log(
+    `[api/viva/turn] persona=${persona} language=${language} transcript=${transcript.length}/${VIVA_MAX_QUESTIONS}`,
+  );
+
   try {
     const stream = streamChat({
       model: modelFast(),
       messages: vivaTurnMessages({ persona, language, context, transcript }),
+      temperature: 0.4,
       signal: req.signal,
     });
     const first = await stream.next(); // touch the first token so key/permission errors throw here
