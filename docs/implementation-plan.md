@@ -56,8 +56,8 @@ The judge demo path (Flow A: Demo Mode → Decoder → Polisher → Viva) is the
 - Done when: the CS sample fully decodes in under 15 s.
 
 ### Step 1.4: Academic Register Polisher (US-4) — Emy
-- Polisher prompt (BM Tinggi / Academic English), `/api/polish`, side-by-side view + vocabulary panel.
-- Done when: the MPU sample polishes into natural BM Tinggi with ≥5 vocabulary changes.
+- Polisher prompt (Formal Malay / Academic English), `/api/polish`, side-by-side view + vocabulary panel.
+- Done when: the MPU sample polishes into natural Formal Malay with ≥5 vocabulary changes.
 
 ### Step 1.5: Viva Simulator chat (US-5) — Abel
 - Persona and language picker, 3-turn loop with streaming `/api/viva/turn`.

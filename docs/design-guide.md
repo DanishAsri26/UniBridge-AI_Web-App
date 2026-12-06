@@ -139,8 +139,8 @@ Same three zones as the concept, filled with UniBridge content. This is the firs
 | Zone | Contents (top to bottom) |
 |---|---|
 | **Rail** (left) | Logo "U"; icons for Home, Decoder, Polisher, Viva, Revision (each with tooltip); avatar at the bottom. |
-| **Main** | Demo Mode pill ("Demo Mode · 3 sample materials loaded"); hero "Faham rojak, hantar formal." (display); subline "Understand lectures in Manglish. Submit in BM Tinggi or Academic English."; filter chips All · Decoder · Polisher · Viva; "Start with a sample" with a 2 × 2 grid of cards: Lecture Decoder sample (CS lecture slides), Register Polisher sample (MPU essay draft: Perpaduan dalam Masyarakat Majmuk · Manglish → BM Tinggi), Viva Simulator sample (FYP abstract: IoT Smart Parking for Campus · Strict FYP Panel · 3 questions), Revision sheet (Your study guide · 4 items ready to export). |
-| **Right panel** | Avatar + "Hi, Den"; "Viva clarity, last 5 rounds" with "8.5 / 10 latest" and a bar chart R1–R5 (5.5, 6.5, 7, 7.5, 8.5, value printed on each bar); "Recent": Hash Tables (Decoded · 10 min ago), Essay intro (BM Tinggi · 1 h ago), Viva round 5 (8.5 / 10 · 2 h ago). |
+| **Main** | Demo Mode pill ("Demo Mode · 3 sample materials loaded"); hero "Faham rojak, hantar formal." (display); subline "Understand lectures in Manglish. Submit in Formal Malay or Academic English."; filter chips All · Decoder · Polisher · Viva; "Start with a sample" with a 2 × 2 grid of cards: Lecture Decoder sample (CS lecture slides), Register Polisher sample (MPU essay draft: Perpaduan dalam Masyarakat Majmuk · Manglish → Formal Malay), Viva Simulator sample (FYP abstract: IoT Smart Parking for Campus · Strict FYP Panel · 3 questions), Revision sheet (Your study guide · 4 items ready to export). |
+| **Right panel** | Avatar + "Hi, Den"; "Viva clarity, last 5 rounds" with "8.5 / 10 latest" and a bar chart R1–R5 (5.5, 6.5, 7, 7.5, 8.5, value printed on each bar); "Recent": Hash Tables (Decoded · 10 min ago), Essay intro (Formal Malay · 1 h ago), Viva round 5 (8.5 / 10 · 2 h ago). |
 
 > Note: the PDF mock shows a "CS2023 Week 5: Hash Tables" sample card. The shipped sample in
 > `src/data/samples/` is **CS2040 Week 8: Graph Traversal**, because Den's cached decoder
@@ -169,7 +169,7 @@ Build these on top of the matching shadcn/ui component, restyled with our tokens
 | Buttons | `Button` | Height 44 px, pill shape, 600 weight. **Primary** (Ink fill) = one main action per screen. **Secondary** = outline. **Ghost** = Panel fill, for tools. Examples: Decode, Retry, Upload PDF, Disabled. |
 | Filter chips | `ToggleGroup` | Icon in a 32 px white circle. Active = Ink fill, white text. Chips wrap to a new line; never cut off. |
 | Inputs | `Textarea`, `Input` | White, 1 px Line border, radius 16 px. Focus = 1.5 px Ink border plus a soft ring. Show a character count near the 12,000-character limit. |
-| Segmented control | `Tabs` | For choices of two or three: target register (BM Tinggi / Academic English), viva persona (Friendly Tutor / Strict FYP Panel), BM / English output. |
+| Segmented control | `Tabs` | For choices of two or three: target register (Formal Malay / Academic English), viva persona (Friendly Tutor / Strict FYP Panel), BM / English output. |
 | Badges | `Badge` | 12 px, 600 weight, pill. Examples: Sample, Decoder, Saved, 10 / 18 pages, Text cut. A feature badge always shows icon + name, never colour alone. |
 | Vocabulary change | custom | Old word: rose fill with strike-through. New word: mint fill, 600 weight. Hover or tap shows the reason ("DBP formal term"). Examples: pasal → mengenai, kena → perlu, banyak gila → amat ketara, so → oleh itu. |
 | Chat bubbles | custom | AI = Peach (the Viva colour), square top-left corner. Student = white with Line border, right-aligned. |
@@ -188,7 +188,7 @@ Header: "Lecture Decoder" + Sample badge. Input row: file name and page count (e
 3. Under each panel: Copy · Add to revision sheet.
 
 ### Register Polisher
-Header: "Register Polisher" + BM Tinggi / Academic English segmented control. Output: **Original** and **Polished** side by side, then **Vocabulary changes (n)**.
+Header: "Register Polisher" + Formal Malay / Academic English segmented control. Output: **Original** and **Polished** side by side, then **Vocabulary changes (n)**.
 1. Target register is chosen before polishing; the choice stays visible.
 2. Changed words are underlined in the polished text.
 3. The vocabulary list is the "wow" moment for judges; keep it on screen.

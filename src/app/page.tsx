@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { getFeature } from "@/components/layout/features";
 
 /**
@@ -8,7 +9,7 @@ import { getFeature } from "@/components/layout/features";
  */
 const TILE_LINES: Record<string, string> = {
   decoder: "English lectures in, Manglish explanations and exam summaries out.",
-  polisher: "Rough Manglish notes into BM Tinggi or Academic English.",
+  polisher: "Rough Manglish notes into Formal Malay or Academic English.",
   viva: "Practise your FYP viva with a friendly tutor or a strict panel.",
 };
 
@@ -19,15 +20,20 @@ export default function Home() {
     <main className="bg-canvas text-ink flex min-h-screen flex-col items-center justify-center px-6 py-16">
       <div className="flex w-full max-w-[880px] flex-col items-center gap-12 text-center">
         <header className="flex flex-col items-center gap-8">
-          <span className="bg-ink text-canvas rounded-field font-heading text-h2 flex h-12 w-12 items-center justify-center">
-            U
-          </span>
+          <Image
+            src="/assets/logo/unibridge-logo.png"
+            alt="UniBridge AI logo"
+            width={56}
+            height={56}
+            className="rounded-field object-contain"
+            priority
+          />
           <p className="text-label text-ink-2 uppercase">UniBridge AI</p>
           <h1 className="text-display">
             Faham rojak, <span lang="ms">hantar formal.</span>
           </h1>
           <p className="text-body text-ink-2 max-w-[70ch]">
-            Understand lectures in Manglish. Submit in BM Tinggi or Academic English.
+            Understand lectures in Manglish. Submit in Formal Malay or Academic English.
           </p>
         </header>
 

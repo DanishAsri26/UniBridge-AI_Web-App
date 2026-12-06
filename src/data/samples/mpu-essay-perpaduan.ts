@@ -12,9 +12,9 @@ export const mpuEssayPerpaduan: Sample = {
   id: "mpu-essay-perpaduan",
   feature: "polisher",
   title: "MPU essay draft: Perpaduan dalam Masyarakat Majmuk",
-  subtitle: "Manglish → BM Tinggi",
+  subtitle: "Manglish → Formal Malay",
   lang: "ms",
-  defaults: { polisherTarget: "bm-tinggi" },
+  defaults: { polisherTarget: "formal-malay" },
   text: `Tugasan Individu MPU – Penghayatan Etika dan Peradaban
 Tajuk: Perpaduan dalam Masyarakat Majmuk di Malaysia
 

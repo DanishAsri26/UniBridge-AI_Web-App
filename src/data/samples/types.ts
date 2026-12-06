@@ -8,7 +8,7 @@
 
 export type SampleFeature = "decoder" | "polisher" | "viva";
 
-export type PolisherTarget = "bm-tinggi" | "academic-english";
+export type PolisherTarget = "formal-malay" | "academic-english";
 
 export type VivaPersona = "friendly-tutor" | "strict-fyp-panel";
 
