@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Home, User } from "lucide-react";
+import { Home } from "lucide-react";
 import { FEATURES } from "./features";
 
 /**
@@ -26,16 +27,23 @@ export function AppRail() {
       {/* Left rail (≥ 768px) */}
       <nav
         aria-label="Main navigation"
-        className="bg-panel rounded-panel hidden w-[88px] shrink-0 flex-col items-center justify-between py-4 md:flex"
+        className="bg-panel rounded-panel sticky top-4 hidden h-[calc(100vh-2rem)] w-[88px] shrink-0 flex-col items-center justify-between py-4 md:flex"
       >
         <div className="flex flex-col items-center gap-4">
           <Link
             href="/"
             aria-label="UniBridge AI home"
             title="UniBridge AI home"
-            className="bg-ink text-canvas rounded-field font-heading flex h-11 w-11 items-center justify-center text-h3"
+            className="focus-visible:ring-ink flex h-11 w-11 items-center justify-center rounded-field focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-panel"
           >
-            U
+            <Image
+              src="/assets/logo/unibridge-logo.png"
+              alt=""
+              width={44}
+              height={44}
+              className="rounded-field object-contain"
+              priority
+            />
           </Link>
           <ul className="flex flex-col items-center gap-4">
             {items.map((item) => (
@@ -61,9 +69,15 @@ export function AppRail() {
           href="/login"
           aria-label="Sign in"
           title="Sign in"
-          className="bg-canvas text-ink focus-visible:ring-ink focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-panel rounded-full flex h-11 w-11 items-center justify-center"
+          className="bg-canvas focus-visible:ring-ink focus-visible:ring-offset-panel focus-visible:ring-2 focus-visible:ring-offset-2 rounded-full flex h-11 w-11 items-center justify-center overflow-hidden"
         >
-          <User aria-hidden size={20} strokeWidth={1.75} />
+          <Image
+            src="/assets/avatars/maskot-6.png"
+            alt=""
+            width={44}
+            height={44}
+            className="object-cover"
+          />
         </Link>
       </nav>
 
