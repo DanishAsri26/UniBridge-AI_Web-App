@@ -57,8 +57,12 @@ export async function POST(req: Request) {
           if (!first.done) controller.enqueue(first.value);
           try {
             for await (const delta of stream) controller.enqueue(delta);
-          } catch {
-            // mid-stream failure: close cleanly; the client shows what arrived
+          } catch (e) {
+            // Mid-stream failure: error the stream so the client knows the
+            // reply was cut off and offers Retry, instead of treating the
+            // partial question as complete.
+            controller.error(e);
+            return;
           }
           controller.close();
         },

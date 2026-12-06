@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { VIVA_MAX_QUESTIONS, VIVA_PERSONA_LABELS, type VivaPersona } from "@/lib/prompts/viva";
+import { VIVA_MAX_QUESTIONS, VIVA_PERSONA_LABELS, VIVA_MAX_ANSWER_CHARS, type VivaPersona } from "@/lib/prompts/viva";
 import type { useVivaTurn } from "./use-viva-turn";
 
 type VivaChatProps = {
@@ -25,9 +25,17 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry }: Vi
 
   const questionNumber = Math.min(state.transcript.length + 1, VIVA_MAX_QUESTIONS);
   const roundOver = state.status === "done";
+  const last = state.messages[state.messages.length - 1];
+  // Answerable only when the last examiner bubble completed its stream; a
+  // stopped or failed turn must be re-asked via Retry instead.
   const canAnswer =
     !busy && !roundOver && state.status === "idle" &&
-    state.messages[state.messages.length - 1]?.role === "examiner";
+    last?.role === "examiner" && !last.streaming && last.text.trim().length > 0;
+  // A stopped/failed turn (partial text or empty bubble) needs re-asking.
+  const needsRetry = !busy && !roundOver && state.status === "idle" && !canAnswer;
+  const progress = roundOver
+    ? 100
+    : Math.round(((state.transcript.length / VIVA_MAX_QUESTIONS) * 100));
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -48,12 +56,12 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry }: Vi
           <span>
             {roundOver ? "Round complete" : `Question ${questionNumber} of ${VIVA_MAX_QUESTIONS}`}
           </span>
-          <span>{Math.round(((questionNumber - 1) / VIVA_MAX_QUESTIONS) * 100)}%</span>
+          <span>{progress}%</span>
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div
             className="h-full rounded-full bg-primary transition-all motion-reduce:transition-none"
-            style={{ width: `${((questionNumber - 1) / VIVA_MAX_QUESTIONS) * 100}%` }}
+            style={{ width: `${progress}%` }}
           />
         </div>
       </div>
@@ -94,6 +102,16 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry }: Vi
         </p>
       )}
 
+      {/* Stopped mid-question: the partial turn is not answerable, re-ask it. */}
+      {needsRetry && (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span>The examiner&rsquo;s turn was stopped before finishing.</span>
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            Retry
+          </Button>
+        </div>
+      )}
+
       {/* Answer box */}
       {canAnswer && (
         <div className="space-y-2">
@@ -106,11 +124,15 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry }: Vi
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) send();
             }}
             disabled={busy}
+            maxLength={VIVA_MAX_ANSWER_CHARS}
           />
           <div className="flex items-center gap-2">
             <Button size="sm" disabled={!draft.trim() || busy} onClick={send}>
               Send answer
             </Button>
+            <span className={`text-xs ${draft.length >= VIVA_MAX_ANSWER_CHARS ? "text-red-600" : "text-muted-foreground"}`}>
+              {draft.length}/{VIVA_MAX_ANSWER_CHARS}
+            </span>
             <span className="text-xs text-muted-foreground">⌘/Ctrl + Enter to send</span>
           </div>
         </div>
@@ -124,7 +146,7 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry }: Vi
 
       {roundOver && (
         <p className="rounded-2xl border p-4 text-sm text-muted-foreground">
-          Round complete with {persona === "friendly" ? VIVA_PERSONA_LABELS.friendly : VIVA_PERSONA_LABELS.strict}.
+          Round complete with {VIVA_PERSONA_LABELS[persona]}.
           The scorecard will appear here in step 1.6.
         </p>
       )}

@@ -41,7 +41,19 @@ export function useVivaTurn() {
   const stop = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
-    setState((s) => (s.status === "asking" ? { ...s, status: "idle" } : s));
+    setState((s) => {
+      if (s.status !== "asking") return s;
+      const messages = [...s.messages];
+      const last = messages[messages.length - 1];
+      // A partial/empty examiner turn must not become a question the student
+      // can answer: drop empty bubbles, finalise partial ones as failed text
+      // and force a Retry instead.
+      if (last?.role === "examiner") {
+        if (!last.text.trim()) messages.pop();
+        else messages[messages.length - 1] = { ...last, streaming: false };
+      }
+      return { ...s, status: "idle", messages };
+    });
   }, []);
 
   const reset = useCallback(() => {
@@ -61,15 +73,18 @@ export function useVivaTurn() {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
-      setState((s) => ({
-        ...s,
-        status: "asking",
-        error: "",
-        messages: [
-          ...s.messages,
-          { role: "examiner", persona: input.persona, language: input.language, text: "", streaming: true },
-        ],
-      }));
+      setState((s) => {
+        const messages = [...s.messages];
+        // Retry on a failed/empty examiner turn reuses that bubble instead of
+        // appending a second one.
+        const last = messages[messages.length - 1];
+        if (last?.role === "examiner" && !last.text.trim()) {
+          messages[messages.length - 1] = { ...last, persona: input.persona, language: input.language, text: "", streaming: true };
+        } else {
+          messages.push({ role: "examiner", persona: input.persona, language: input.language, text: "", streaming: true });
+        }
+        return { ...s, status: "asking", error: "", messages };
+      });
       try {
         const res = await fetch("/api/viva/turn", {
           method: "POST",
@@ -118,6 +133,8 @@ export function useVivaTurn() {
         });
       } catch (e) {
         if ((e as Error).name === "AbortError") return;
+        // Mark the failed turn: its bubble keeps any partial text (the UI
+        // disables answering on it) and Retry re-asks the same question.
         setState((s) => ({
           ...s,
           status: "error",

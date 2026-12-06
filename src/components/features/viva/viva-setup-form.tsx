@@ -31,8 +31,11 @@ export function VivaSetupForm({ started, onStart }: VivaSetupFormProps) {
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <label className="text-sm font-medium">Your material (abstract / slides text)</label>
+        <label htmlFor="viva-context" className="text-sm font-medium">
+          Your material (abstract / slides text)
+        </label>
         <textarea
+          id="viva-context"
           className="min-h-40 w-full rounded-2xl border p-3 text-sm"
           placeholder="Paste your FYP abstract or slides text here…"
           value={context}
