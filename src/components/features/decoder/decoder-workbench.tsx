@@ -5,16 +5,9 @@ import { Button } from "@/components/ui/button";
 import { DecoderPanel } from "./decoder-panel";
 import { useDecoderStream } from "./use-decoder-stream";
 import { MAX_PDF_BYTES, MAX_PDF_PAGES } from "@/lib/pdf";
+import { getSample } from "@/data/samples";
 
-const SAMPLE_LECTURE = `CS2040 Week 8: Graph Traversal Algorithms
-
-Breadth-First Search (BFS)
-BFS explores a graph level by level, starting from a source vertex. It uses a queue: enqueue the source, then repeatedly dequeue a vertex and enqueue all its unvisited neighbours. Time complexity is O(V + E) with an adjacency list. BFS finds the shortest path in unweighted graphs because it reaches vertices in order of increasing distance from the source.
-
-Depth-First Search (DFS)
-DFS goes as deep as possible along each branch before backtracking. It uses a stack (or recursion). Time complexity is also O(V + E). DFS is the basis for cycle detection, topological sorting of DAGs, and finding connected components.
-
-Common exam traps: confusing when BFS vs DFS is appropriate, forgetting that BFS gives shortest paths only for UNWEIGHTED graphs, and off-by-one errors when tracking visited nodes.`;
+const SAMPLE_LECTURE = getSample("cs-lecture-graphs")?.text ?? "";
 
 /**
  * Rojak Lecture Decoder: paste lecture text (PDF upload wiring comes with the
