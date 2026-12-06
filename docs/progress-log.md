@@ -21,6 +21,7 @@ Add a row at the top after every coding session.
 | 2026-12-05 | Den – 0.1 | Next.js 15.5 + React 19 + TypeScript + Tailwind v4 + shadcn/ui scaffolded, dev server verified | pnpm needs `corepack pnpm` or `~/.corepack-shim` PATH shim (no admin rights); scaffold via scaffold-tmp dir due to uppercase folder name | 0.2 |
 | 2026-12-05 | Planning | All 9 planning PDFs written and read; plan finalised | – | 0.1 |
 | 2026-12-06 | Abel – 0.6 | Supabase schema migration `supabase/migrations/20261206000000_step0_6_initial_schema.sql`: tables profiles, documents, outputs, viva_sessions, viva_turns, all with RLS on; magic link enabled. URL and publishable key sent to Den privately. | (none, or note anything that went wrong) | 1.5 Viva Simulator chat |
+| 2026-12-06 | Abel – 1.5 | Viva Simulator chat: `src/lib/prompts/viva.ts` (Friendly Tutor / Strict FYP Panel, English / BM), streaming `POST /api/viva/turn` (ilmu-mini-v3.3), `/viva` with setup form, FYP sample, 3-turn chat, progress bar and "Question X of 3". Build and lint pass. | Not yet tested live because I have no ILMU key yet (credit is per key; using the Vercel team key per Den's how-to). Bubbles use temporary classes until the token swap. Used npm because pnpm is not on PATH. | 1.5 live test, then 1.6 scorecard |
 
 ## ILMU latency test (fill in at step 0.3)
 

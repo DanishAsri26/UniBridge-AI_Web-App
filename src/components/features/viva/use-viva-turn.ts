@@ -1,0 +1,148 @@
+"use client";
+
+import { useCallback, useRef, useState } from "react";
+import {
+  VIVA_MAX_QUESTIONS,
+  type VivaPersona,
+  type VivaLanguage,
+  type VivaTurn,
+} from "@/lib/prompts/viva";
+
+export type VivaStatus = "idle" | "asking" | "error" | "done";
+
+export type VivaMessage =
+  | { role: "examiner"; persona: VivaPersona; language: VivaLanguage; text: string; streaming: boolean }
+  | { role: "student"; text: string };
+
+export type VivaState = {
+  status: VivaStatus;
+  messages: VivaMessage[];
+  /** Completed Q&A turns, reusable by the step 1.6 scorecard. */
+  transcript: VivaTurn[];
+  error: string;
+};
+
+const INITIAL: VivaState = {
+  status: "idle",
+  messages: [],
+  transcript: [],
+  error: "",
+};
+
+/**
+ * Drives the 3-turn viva loop. `ask()` streams one examiner turn into a new
+ * AI bubble; when it finishes and the round is complete the state becomes
+ * "done" so the scorecard (step 1.6) can consume `transcript`.
+ */
+export function useVivaTurn() {
+  const [state, setState] = useState<VivaState>(INITIAL);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const stop = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setState((s) => (s.status === "asking" ? { ...s, status: "idle" } : s));
+  }, []);
+
+  const reset = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setState(INITIAL);
+  }, []);
+
+  const ask = useCallback(
+    async (input: { persona: VivaPersona; language: VivaLanguage; context: string }) => {
+      abortRef.current?.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setState((s) => ({
+        ...s,
+        status: "asking",
+        error: "",
+        messages: [
+          ...s.messages,
+          { role: "examiner", persona: input.persona, language: input.language, text: "", streaming: true },
+        ],
+      }));
+      try {
+        const res = await fetch("/api/viva/turn", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            persona: input.persona,
+            language: input.language,
+            context: input.context,
+            transcript: state.transcript,
+          }),
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => null)) as { error?: string } | null;
+          throw new Error(data?.error ?? `API returned ${res.status}`);
+        }
+        if (!res.body) throw new Error("No response stream from server.");
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let text = "";
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          text += decoder.decode(value, { stream: true });
+          setState((s) => {
+            const messages = [...s.messages];
+            const last = messages[messages.length - 1];
+            if (last?.role === "examiner") {
+              messages[messages.length - 1] = { ...last, text, streaming: true };
+            }
+            return { ...s, messages };
+          });
+        }
+        if (!text.trim()) throw new Error("The examiner returned an empty reply. Try again.");
+
+        // Once streamed, this examiner turn holds the question the student answers.
+        setState((s) => {
+          const messages = s.messages.map((m, i) =>
+            m.role === "examiner" && i === s.messages.length - 1 ? { ...m, streaming: false } : m,
+          );
+          if (s.transcript.length >= VIVA_MAX_QUESTIONS) {
+            return { ...s, status: "done", messages };
+          }
+          return { ...s, status: "idle", messages };
+        });
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return;
+        setState((s) => ({
+          ...s,
+          status: "error",
+          error: e instanceof Error ? e.message : "Something went wrong",
+          messages: s.messages.map((m, i) =>
+            m.role === "examiner" && i === s.messages.length - 1 ? { ...m, streaming: false } : m,
+          ),
+        }));
+      } finally {
+        abortRef.current = null;
+      }
+    },
+    [state.transcript],
+  );
+
+  /** Submit the student's answer to the last streamed question and ask the next one. */
+  const answer = useCallback(
+    async (answerText: string, input: { persona: VivaPersona; language: VivaLanguage; context: string }) => {
+      setState((s) => {
+        const last = s.messages[s.messages.length - 1];
+        if (last?.role !== "examiner" || !last.text.trim()) return s;
+        return {
+          ...s,
+          messages: [...s.messages, { role: "student", text: answerText }],
+          transcript: [...s.transcript, { question: last.text, answer: answerText }],
+        };
+      });
+      await ask(input);
+    },
+    [ask],
+  );
+
+  return { state, ask, answer, stop, reset };
+}

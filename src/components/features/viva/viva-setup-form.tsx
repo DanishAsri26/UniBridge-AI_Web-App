@@ -1,0 +1,100 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { VIVA_PERSONA_LABELS, VIVA_MAX_CONTEXT_CHARS, type VivaLanguage, type VivaPersona } from "@/lib/prompts/viva";
+import { FYP_SAMPLE } from "./fyp-sample";
+
+export type VivaSetup = {
+  persona: VivaPersona;
+  language: VivaLanguage;
+  context: string;
+};
+
+type VivaSetupFormProps = {
+  started: boolean;
+  onStart: (setup: VivaSetup) => void;
+};
+
+/**
+ * Setup: paste material, pick persona and language, start the viva.
+ * Hidden once the round starts (the chat takes over).
+ */
+export function VivaSetupForm({ started, onStart }: VivaSetupFormProps) {
+  const [persona, setPersona] = useState<VivaPersona>("friendly");
+  const [language, setLanguage] = useState<VivaLanguage>("en");
+  const [context, setContext] = useState("");
+  const tooLong = context.length > VIVA_MAX_CONTEXT_CHARS;
+
+  if (started) return null;
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <label className="text-sm font-medium">Your material (abstract / slides text)</label>
+        <textarea
+          className="min-h-40 w-full rounded-2xl border p-3 text-sm"
+          placeholder="Paste your FYP abstract or slides text here…"
+          value={context}
+          onChange={(e) => setContext(e.target.value)}
+        />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setContext(FYP_SAMPLE)}>
+            Use FYP sample
+          </Button>
+          <span className={`text-xs ${tooLong ? "text-red-600" : "text-muted-foreground"}`}>
+            {context.length}/{VIVA_MAX_CONTEXT_CHARS} characters
+          </span>
+        </div>
+        {tooLong && (
+          <p className="text-xs text-red-600">
+            Material is too long — trim it to {VIVA_MAX_CONTEXT_CHARS} characters or fewer.
+          </p>
+        )}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">Examiner persona</legend>
+          {(["friendly", "strict"] as const).map((p) => (
+            <label key={p} className="flex items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name="persona"
+                checked={persona === p}
+                onChange={() => setPersona(p)}
+              />
+              {VIVA_PERSONA_LABELS[p]}
+              <span className="text-xs text-muted-foreground">
+                {p === "friendly" ? "encouraging, hints allowed" : "probing, no hints"}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">Viva language</legend>
+          {(["en", "ms"] as const).map((l) => (
+            <label key={l} className="flex items-center gap-2 text-sm">
+              <input
+                type="radio"
+                name="language"
+                checked={language === l}
+                onChange={() => setLanguage(l)}
+              />
+              {l === "en" ? "English" : "Bahasa Melayu (formal academic)"}
+            </label>
+          ))}
+        </fieldset>
+      </div>
+
+      <Button
+        size="sm"
+        disabled={!context.trim() || tooLong}
+        onClick={() => onStart({ persona, language, context })}
+      >
+        Start viva
+      </Button>
+    </div>
+  );
+}
