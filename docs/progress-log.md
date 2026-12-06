@@ -54,6 +54,30 @@ quality disappoints in testing.
 | 2026-12-05 | Demo Mode without login/database, cached fallback answers | Judges test instantly even if ILMU is slow |
 | 2026-12-05 | PDF cap: 10 pages / ~12,000 chars | Keeps decoding under 15 s |
 
+## Team ILMU key (for local testing)
+
+The demo/rehearsal key is the one configured on Vercel (Deployment → Settings →
+Environment Variables → `ILMU_API_KEY`). It has credit; personal keys may not.
+
+**To test locally with the team key:**
+
+1. Get the key — either
+   - Vercel dashboard: you need the project's **admin** to copy the value of
+     `ILMU_API_KEY` from Settings → Environment Variables (values are hidden from
+     non-admins), **or**
+   - Vercel CLI: `npx vercel login` (once), then `npx vercel env pull .env.vercel`
+     inside the repo — this downloads all production env vars into a local file.
+2. Use it in `.env.local` — replace your personal `ILMU_API_KEY=` line with the team
+   key value (`.env.vercel` is gitignored; never copy it into a tracked file).
+3. Run the dev server the usual way: `env -u ILMU_BASE_URL pnpm dev`
+   (the `ILMU_BASE_URL` shell override breaks dev otherwise — see Known bugs).
+4. Quick check that it works: `curl -s https://uni-bridge-ai-web-app.vercel.app/api/ilmu-test`
+   or any feature page — if replies stream, the key is good.
+
+**Rules:** never commit the key or `.env.vercel`; if a key leaks, rotate it in
+console.ilmu.ai immediately and update Vercel. The `.edu.my`/auth and database parts
+don't depend on the ILMU key, only the AI features do.
+
 ## Known bugs
 
 | Bug | Where | Owner | Status |
