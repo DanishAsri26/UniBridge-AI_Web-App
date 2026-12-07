@@ -91,7 +91,7 @@ export async function chatJSON<T>(opts: {
     });
     const raw = res.choices[0]?.message?.content ?? "";
     try {
-      return opts.parse(stripJsonFence(raw));
+      return opts.parse(extractFirstJson(raw));
     } catch {
       if (attempt === 1) throw new Error("ILMU returned invalid JSON twice");
     }
@@ -103,4 +103,56 @@ export function stripJsonFence(text: string): string {
   const trimmed = text.trim();
   const fenced = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/);
   return fenced ? fenced[1] : trimmed;
+}
+
+/**
+ * Extract the first complete JSON object/array from model text.
+ * The model sometimes appends prose or echoes the transcript AFTER the JSON
+ * (seen live on /api/viva/score), which breaks plain JSON.parse; scanning for
+ * the balanced closing bracket recovers the object in that case.
+ */
+export function extractFirstJson(text: string): string {
+  const stripped = stripJsonFence(text);
+  const start = stripped.search(/[{[]/);
+  if (start === -1) return stripped;
+  const open = stripped[start];
+  const close = open === "{" ? "}" : "]";
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < stripped.length; i++) {
+    const ch = stripped[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === open) depth++;
+    else if (ch === close) {
+      depth--;
+      if (depth === 0) return stripped.slice(start, i + 1);
+    }
+  }
+  // No balanced close: the model likely TRUNCATED mid-JSON (max_tokens hit or
+  // stream cut). Recover by closing whatever is still open — strings, arrays,
+  // objects — so partial-but-valid data survives instead of a hard failure.
+  let cleaned = stripped;
+  if (inString) cleaned += '"';
+  cleaned = cleaned.replace(/[,:\s]+$/, "");
+  const opens: string[] = [];
+  inString = false;
+  for (let i = start; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (ch === '"' && cleaned[i - 1] !== "\\") inString = !inString;
+    if (!inString) {
+      if (ch === "{" || ch === "[") opens.push(ch);
+      else if (ch === "}" && opens.at(-1) === "{") opens.pop();
+      else if (ch === "]" && opens.at(-1) === "[") opens.pop();
+    }
+  }
+  if (inString) cleaned += '"';
+  while (opens.length > 0) cleaned += opens.pop() === "{" ? "}" : "]";
+  return cleaned;
 }
