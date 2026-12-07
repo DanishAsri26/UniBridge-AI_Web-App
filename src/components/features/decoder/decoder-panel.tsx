@@ -115,7 +115,7 @@ export function DecoderPanel({ title, subtitle, content, streaming, accent, sour
       </header>
       <div ref={bodyRef} className="min-h-48 flex-1 overflow-y-auto text-body text-ink w-full">
         {content ? (
-          <div className="flex flex-col gap-2 [&_ul]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1 [&_ul]:pl-5 [&_h1]:hidden [&_h2]:text-h3 [&_h2]:text-ink [&_h3]:text-h3 [&_h2]:mt-2 [&_h3]:mt-2 [&_p]:flex [&_p]:flex-col [&_p]:gap-1 [&_table]:my-3 [&_th]:border-b [&_th]:border-line [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_td]:border-b [&_td]:border-line/60 [&_td]:px-3 [&_td]:py-2 [&_td]:align-top">
+          <div className="flex flex-col gap-2 [&_ul]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1 [&_ul]:pl-5 [&_h1]:hidden [&_h2]:text-h3 [&_h2]:text-ink [&_h3]:text-h3 [&_h2]:mt-2 [&_h3]:mt-2 [&_p]:flex [&_p]:flex-col [&_p]:gap-1 [&_table]:my-3 [&_table]:border [&_table]:border-line [&_table]:table-fixed [&_th]:border [&_th]:border-line [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-semibold [&_td]:border [&_td]:border-line [&_td]:px-3 [&_td]:py-2 [&_td]:align-top">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
             {streaming && (
               <span className="bg-ink ml-0.5 inline-block h-4 w-2 animate-pulse motion-reduce:animate-none align-middle" aria-hidden />
