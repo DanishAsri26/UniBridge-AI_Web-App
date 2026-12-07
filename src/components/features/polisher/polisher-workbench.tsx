@@ -179,7 +179,9 @@ export function PolisherWorkbench({
               target={target}
               streaming={busy}
             />
-            {state.vocab.length > 0 && <VocabList changes={state.vocab} />}
+            {(state.vocab.length > 0 || state.vocabMissing) && (
+              <VocabList changes={state.vocab} missing={state.vocabMissing} />
+            )}
             {state.status === "done" && state.demoFallback && (
               <span className="bg-polisher rounded-full text-ink px-2.5 py-1 self-start">
                 <span className="text-label uppercase">Saved example</span>

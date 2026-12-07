@@ -26,6 +26,7 @@ export type FallbackEntry = {
 
 import { csLectureGraphsFallback } from "./decoder";
 import { mpuEssayPerpaduanFallback } from "./polisher";
+import { fypSmartParkingScoreFallback } from "./viva";
 
 const decoderFallbacks: Record<string, FallbackEntry> = {
   [csLectureGraphsFallback.sampleId]: csLectureGraphsFallback,
@@ -35,10 +36,15 @@ const polisherFallbacks: Record<string, FallbackEntry> = {
   [mpuEssayPerpaduanFallback.sampleId]: mpuEssayPerpaduanFallback,
 };
 
-/** feature → (sampleId → entry). Extend with "polisher" / "viva" later. */
+const vivaFallbacks: Record<string, FallbackEntry> = {
+  [fypSmartParkingScoreFallback.sampleId]: fypSmartParkingScoreFallback,
+};
+
+/** feature → (sampleId → entry). */
 const FEATURE_FALLBACKS: Record<string, Record<string, FallbackEntry>> = {
   decoder: decoderFallbacks,
   polisher: polisherFallbacks,
+  viva: vivaFallbacks,
 };
 
 export function getFallback(feature: string, sampleId: string): FallbackEntry | undefined {
