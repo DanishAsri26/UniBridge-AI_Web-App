@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PenLine } from "lucide-react";
+import { Mascot } from "@/components/layout/mascot";
 import { StateBlock } from "@/components/layout/state-block";
 import { getSample, type PolisherTarget } from "@/data/samples";
 import { PolishDiff } from "./polish-diff";
@@ -51,14 +52,15 @@ export function PolisherWorkbench({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-center gap-4">
-        <span className="bg-canvas rounded-full flex h-12 w-12 items-center justify-center">
+        <span className="bg-polisher rounded-full flex h-12 w-12 items-center justify-center">
           <PenLine aria-hidden size={20} strokeWidth={1.75} className="text-polisher-strong" />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-h1 text-ink">Register Polisher</h1>
             {isSample && (
-              <span className="bg-polisher rounded-full text-ink px-2.5 py-1">
+              <span className="bg-polisher text-ink rounded-full inline-flex items-center gap-1.5 px-2.5 py-1">
+                <PenLine aria-hidden size={12} strokeWidth={1.75} className="text-polisher-strong" />
                 <span className="text-label uppercase">Sample</span>
               </span>
             )}
@@ -68,6 +70,7 @@ export function PolisherWorkbench({
           </p>
         </div>
         <RegisterToggle value={target} onChange={setTarget} disabled={busy} />
+        <Mascot name="chilling" size="lg" speech="Relaks, I'll polish it." />
       </header>
 
       <div className="flex flex-col gap-4">
@@ -159,6 +162,7 @@ export function PolisherWorkbench({
             message="Nothing polished yet. Try the MPU essay sample."
             sampleHref="/polisher?sample=mpu-essay-perpaduan"
             sampleLabel="Try the MPU essay sample"
+            mascotHint="Paste your draft to start!"
           />
         ) : null}
 
@@ -183,7 +187,8 @@ export function PolisherWorkbench({
               <VocabList changes={state.vocab} missing={state.vocabMissing} />
             )}
             {state.status === "done" && state.demoFallback && (
-              <span className="bg-polisher rounded-full text-ink px-2.5 py-1 self-start">
+              <span className="bg-polisher text-ink rounded-full inline-flex items-center gap-1.5 px-2.5 py-1 self-start">
+                <PenLine aria-hidden size={12} strokeWidth={1.75} className="text-polisher-strong" />
                 <span className="text-label uppercase">Saved example</span>
               </span>
             )}

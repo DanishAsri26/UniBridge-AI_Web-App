@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/layout/app-shell";
+import { Mascot } from "@/components/layout/mascot";
+import { MessageCircle } from "lucide-react";
 import { VivaSetupForm, type VivaSetup } from "@/components/features/viva/viva-setup-form";
 import { VivaChat } from "@/components/features/viva/viva-chat";
 import { useVivaTurn } from "@/components/features/viva/use-viva-turn";
@@ -62,14 +64,18 @@ export default function VivaPage() {
   return (
     <AppShell>
       <div className="flex flex-col gap-8">
-        <header className="flex items-start justify-between">
-          <div>
-            <h1 className="text-2xl font-semibold">Viva Simulator</h1>
-            <p className="text-sm text-muted-foreground">
+        <header className="flex flex-wrap items-center gap-4">
+          <span className="bg-viva rounded-full flex h-12 w-12 items-center justify-center">
+            <MessageCircle aria-hidden size={20} strokeWidth={1.75} className="text-viva-strong" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-h1 text-ink">Viva Simulator</h1>
+            <p className="text-small text-ink-2">
               Practice your viva with a Friendly Tutor or a Strict FYP Panel — 3 questions on your
               abstract or slides, then get a scorecard with tips.
             </p>
           </div>
+          <Mascot name="thinking" size="lg" speech="Ready for your viva?" />
           {setup && (
             <Button variant="outline" size="sm" onClick={restart}>
               Start over

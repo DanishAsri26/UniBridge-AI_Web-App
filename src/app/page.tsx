@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getFeature } from "@/components/layout/features";
+import { Mascot } from "@/components/layout/mascot";
 
 /**
  * Landing page (user-flows.md: Flow A step 1). Server component, no AppShell:
@@ -20,14 +21,24 @@ export default function Home() {
     <main className="bg-canvas text-ink flex min-h-screen flex-col items-center justify-center px-6 py-16">
       <div className="flex w-full max-w-[880px] flex-col items-center gap-12 text-center">
         <header className="flex flex-col items-center gap-8">
-          <Image
-            src="/assets/logo/unibridge-logo.png"
-            alt="UniBridge AI logo"
-            width={440}
-            height={220}
-            className="object-contain"
-            priority
-          />
+          <div className="flex flex-col items-center gap-4 md:flex-row md:items-end md:gap-6">
+            <Image
+              src="/assets/logo/unibridge-logo.png"
+              alt="UniBridge AI logo"
+              width={440}
+              height={220}
+              className="object-contain"
+              priority
+            />
+            <Mascot
+              name="waving"
+              size="hero"
+              speech="Hai! Jom try."
+              bubbleSide="top"
+              mobile="show"
+              priority
+            />
+          </div>
           <h1 className="text-display">
             Faham rojak, <span lang="ms">hantar formal.</span>
           </h1>
@@ -36,11 +47,11 @@ export default function Home() {
           </p>
         </header>
 
-        <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-3">
           {tiles.map((feature) => (
             <div
               key={feature.id}
-              className={`${feature.pastelClass} rounded-card flex flex-col items-start gap-2 p-4 text-left`}
+              className={`${feature.pastelClass} rounded-card flex flex-col items-start gap-2 p-6 text-left`}
             >
               <span
                 className="bg-canvas rounded-full flex h-8 w-8 items-center justify-center"

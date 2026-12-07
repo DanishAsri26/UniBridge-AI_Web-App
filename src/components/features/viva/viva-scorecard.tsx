@@ -20,19 +20,19 @@ type VivaScorecardProps = {
 function ScoreBar({ label, score, comment, ms }: { label: string; score: number; comment: string; ms: boolean }) {
   return (
     <div className="space-y-1">
-      <div className="flex items-center justify-between text-sm font-medium text-ink">
+      <div className="text-small text-ink flex items-center justify-between font-medium">
         <span>{label}</span>
         <span>
           {score}/{VIVA_SCORE_SCALE}
         </span>
       </div>
-      <div className="h-2.5 w-full overflow-hidden rounded-field bg-panel">
+      <div className="h-2.5 w-full overflow-hidden rounded-full bg-canvas">
         <div
-          className="h-full rounded-field bg-viva"
+          className="bg-viva-strong rounded-full h-full"
           style={{ width: `${(score / VIVA_SCORE_SCALE) * 100}%` }}
         />
       </div>
-      <p className="text-sm text-ink/80" lang={ms ? "ms" : undefined}>
+      <p className="text-small text-ink-2" lang={ms ? "ms" : undefined}>
         {comment}
       </p>
     </div>
@@ -86,9 +86,9 @@ export function VivaScorecard(props: VivaScorecardProps) {
   }
 
   return (
-    <div className="space-y-4 rounded-field border border-line bg-panel p-5" aria-live="polite">
+    <div className="space-y-4 rounded-card border border-line bg-panel p-6" aria-live="polite">
       <div className="text-center">
-        <p className="text-sm font-medium uppercase tracking-wide text-ink/70">Overall</p>
+        <p className="text-label text-ink-2 uppercase tracking-wide">Overall</p>
         <p className="text-5xl font-semibold text-viva-strong">
           {overall}
           <span className="text-xl text-ink/60">/{VIVA_SCORE_SCALE}</span>
@@ -105,10 +105,10 @@ export function VivaScorecard(props: VivaScorecardProps) {
       </div>
 
       <div className="space-y-2">
-        <p className="text-sm font-semibold text-ink" lang={ms ? "ms" : undefined}>
+        <p className="text-small text-ink-2 font-semibold" lang={ms ? "ms" : undefined}>
           {ms ? "Tips untuk penambahbaikan" : "Tips to improve"}
         </p>
-        <ul className="list-disc space-y-1 pl-5 text-[16px] text-ink" lang={ms ? "ms" : undefined}>
+        <ul className="list-disc space-y-1 pl-5 text-body text-ink" lang={ms ? "ms" : undefined}>
           {score.tips.map((t, i) => (
             <li key={i}>{t}</li>
           ))}
@@ -129,13 +129,13 @@ export function VivaScorecard(props: VivaScorecardProps) {
 
       {/* Step 1.7: persist state for signed-in users; anonymous stays silent. */}
       {props.saveStatus === "saving" && (
-        <p className="text-sm text-muted-foreground">Saving to your account…</p>
+        <p className="text-small text-ink-2">Saving to your account…</p>
       )}
       {props.saveStatus === "saved" && (
-        <p className="text-sm text-muted-foreground">Saved to your account ✓</p>
+        <p className="text-small text-ink-2">Saved to your account ✓</p>
       )}
       {props.saveStatus === "error" && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-small text-ink-2">
           Could not save this round.{" "}
           <button className="underline" onClick={props.onRetrySave}>
             Retry
@@ -149,20 +149,20 @@ export function VivaScorecard(props: VivaScorecardProps) {
 /** Skeleton shown while scoring runs. */
 export function VivaScorecardSkeleton() {
   return (
-    <div className="space-y-4 rounded-field border border-line bg-panel p-5" aria-live="polite" aria-busy="true">
+    <div className="space-y-4 rounded-card border border-line bg-panel p-6" aria-live="polite" aria-busy="true">
       <div className="space-y-2 text-center">
-        <div className="mx-auto h-4 w-20 animate-pulse rounded-field bg-panel motion-reduce:animate-none" />
-        <div className="mx-auto h-10 w-32 animate-pulse rounded-field bg-panel motion-reduce:animate-none" />
-        <div className="mx-auto h-4 w-64 animate-pulse rounded-field bg-panel motion-reduce:animate-none" />
+        <div className="bg-canvas rounded-field mx-auto h-4 w-20 animate-pulse motion-reduce:animate-none" />
+        <div className="bg-canvas rounded-field mx-auto h-10 w-32 animate-pulse motion-reduce:animate-none" />
+        <div className="bg-canvas rounded-field mx-auto h-4 w-64 animate-pulse motion-reduce:animate-none" />
       </div>
       {[0, 1, 2].map((i) => (
         <div key={i} className="space-y-2">
-          <div className="h-4 w-40 animate-pulse rounded-field bg-panel motion-reduce:animate-none" />
-          <div className="h-2.5 w-full animate-pulse rounded-field bg-panel motion-reduce:animate-none" />
-          <div className="h-4 w-72 animate-pulse rounded-field bg-panel motion-reduce:animate-none" />
+          <div className="bg-canvas rounded-field h-4 w-40 animate-pulse motion-reduce:animate-none" />
+          <div className="bg-canvas rounded-full h-2.5 w-full animate-pulse motion-reduce:animate-none" />
+          <div className="bg-canvas rounded-field h-4 w-72 animate-pulse motion-reduce:animate-none" />
         </div>
       ))}
-      <p className="text-center text-sm text-ink/70">Scoring your answers…</p>
+      <p className="text-small text-ink-2 text-center">Scoring your answers…</p>
     </div>
   );
 }

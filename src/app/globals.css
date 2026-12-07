@@ -169,6 +169,24 @@
   }
 }
 
+/* Gentle idle bob for the mascot pets (components/layout/mascot.tsx).
+   Off when the user prefers reduced motion (design guide section 7). */
+@keyframes mascot-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.mascot-float {
+  animation: mascot-float 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-float {
+    animation: none;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

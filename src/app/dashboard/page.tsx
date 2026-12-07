@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/layout/app-shell";
 import { DashboardRightPanel } from "@/components/layout/dashboard-right-panel";
 import { DemoModePill } from "@/components/layout/demo-mode-pill";
+import { Mascot } from "@/components/layout/mascot";
 import { SampleGrid } from "./sample-grid";
 
 /**
@@ -13,12 +14,22 @@ export default function DashboardPage() {
       <div className="flex flex-col gap-8">
         <DemoModePill />
         <div className="flex flex-col gap-4">
-          <h1 className="text-display">
-            Faham rojak, <span lang="ms">hantar formal.</span>
-          </h1>
-          <p className="text-body text-ink-2 max-w-[70ch]">
-            Understand lectures in Manglish. Submit in Formal Malay or Academic English.
-          </p>
+          <div className="flex flex-col-reverse items-start justify-between gap-6 md:flex-row md:items-end">
+            <div className="flex flex-col gap-4">
+              <h1 className="text-display">
+                Faham rojak, <span lang="ms">hantar formal.</span>
+              </h1>
+              <p className="text-body text-ink-2 max-w-[70ch]">
+                Understand lectures in Manglish. Submit in Formal Malay or Academic English.
+              </p>
+            </div>
+            <Mascot
+              name="cool"
+              size="hero"
+              speech="Steady lah, you got this!"
+              alt="UniBridge mascot wearing sunglasses and giving a thumbs up"
+            />
+          </div>
         </div>
         <SampleGrid />
       </div>

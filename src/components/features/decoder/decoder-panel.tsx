@@ -26,24 +26,26 @@ export function DecoderPanel({ title, subtitle, content, streaming, accent }: Pa
 
   const accentClasses =
     accent === "rojak"
-      ? "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900 dark:bg-emerald-950/30"
-      : "border-sky-200 bg-sky-50/60 dark:border-sky-900 dark:bg-sky-950/30";
-  const headingClasses = accent === "rojak" ? "text-emerald-900 dark:text-emerald-200" : "text-sky-900 dark:text-sky-200";
+      ? "bg-decoder border-line"
+      : "bg-canvas border-line";
+  const headingClasses = accent === "rojak" ? "text-decoder-strong" : "text-polisher-strong";
 
   return (
-    <section className={`flex min-h-0 flex-col rounded-card border p-4 ${accentClasses}`}>
+    <section className={`flex min-h-0 flex-col rounded-card border p-6 ${accentClasses}`}>
       <header className="mb-2">
-        <h2 className={`text-base font-semibold ${headingClasses}`}>{title}</h2>
-        <p className="text-xs text-muted-foreground">{subtitle}</p>
+        <h2 className={`text-h3 ${headingClasses}`}>{title}</h2>
+        <p className="text-small text-ink-2">{subtitle}</p>
       </header>
-      <div ref={bodyRef} className="min-h-48 flex-1 overflow-y-auto text-sm leading-relaxed">
+      <div ref={bodyRef} className="min-h-48 flex-1 overflow-y-auto text-body text-ink max-w-[70ch]">
         {content ? (
-          <div className="prose prose-sm max-w-none dark:prose-invert prose-headings:mt-3 prose-p:my-2 prose-li:my-1">
+          <div className="flex flex-col gap-2 [&_ul]:list-disc [&_ul]:flex [&_ul]:flex-col [&_ul]:gap-1 [&_ul]:pl-5 [&_h1]:hidden [&_h2]:text-h3 [&_h2]:text-ink [&_h3]:text-h3 [&_h2]:mt-2 [&_h3]:mt-2 [&_p]:flex [&_p]:flex-col [&_p]:gap-1">
             <ReactMarkdown>{content}</ReactMarkdown>
-            {streaming && <span className="ml-0.5 inline-block h-4 w-2 animate-pulse bg-current align-middle" />}
+            {streaming && (
+              <span className="bg-ink ml-0.5 inline-block h-4 w-2 animate-pulse motion-reduce:animate-none align-middle" aria-hidden />
+            )}
           </div>
         ) : (
-          <p className="italic text-muted-foreground">
+          <p className="text-small text-ink-2 italic">
             {streaming ? "Waiting for the first words…" : "Hasil akan muncul di sini."}
           </p>
         )}
