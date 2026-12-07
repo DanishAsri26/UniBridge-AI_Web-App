@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     const stream = streamChat({
       model: modelFast(),
       messages: vivaTurnMessages({ persona, language, context, transcript }),
-      temperature: 0.4,
+      temperature: 1.0,
       signal: req.signal,
     });
     const first = await stream.next(); // touch the first token so key/permission errors throw here
