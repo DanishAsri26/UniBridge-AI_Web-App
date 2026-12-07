@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { DECODE_SEPARATOR } from "@/lib/prompts/decoder";
+import { findDecodeSeparator } from "@/lib/prompts/decoder";
 
 export type DecoderStatus = "idle" | "extracting" | "decoding" | "done" | "error";
 
@@ -37,7 +37,7 @@ export function useDecoderStream() {
   }, []);
 
   const decode = useCallback(
-    async (input: { text: string; pages?: number; totalPages?: number; warning?: string | null }) => {
+    async (input: { text: string; pages?: number; totalPages?: number; warning?: string | null; lecturerTips?: string }) => {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -47,7 +47,7 @@ export function useDecoderStream() {
         const res = await fetch("/api/decode", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: input.text }),
+          body: JSON.stringify({ text: input.text, lecturerTips: input.lecturerTips }),
           signal: controller.signal,
         });
         if (!res.ok) {
@@ -59,26 +59,25 @@ export function useDecoderStream() {
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let raw = "";
-        let split = false;
+        let sep: { index: number; length: number } | null = null;
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
           raw += decoder.decode(value, { stream: true });
-          const sepIdx = raw.indexOf(DECODE_SEPARATOR);
-          if (sepIdx !== -1) split = true;
+          sep = findDecodeSeparator(raw);
           setState((s) => ({
             ...s,
             status: "decoding",
-            rojak: split ? raw.slice(0, sepIdx).trim() : raw,
-            summary: split ? raw.slice(sepIdx + DECODE_SEPARATOR.length).trim() : "",
+            rojak: sep ? raw.slice(0, sep.index).trim() : raw,
+            summary: sep ? raw.slice(sep.index + sep.length).trim() : "",
           }));
         }
 
         if (raw.includes("[ILMU_ERROR]")) {
           throw new Error(raw.split("[ILMU_ERROR]")[1]?.trim() ?? "ILMU error");
         }
-        if (!split) {
-          throw new Error("Model reply was missing the Exam Summary section. Try again.");
+        if (!sep) {
+          throw new Error("Model reply was missing the Exam Prediction section. Try again.");
         }
         setState((s) => ({ ...s, status: "done", elapsedMs: Math.round(performance.now() - started) }));
       } catch (e) {

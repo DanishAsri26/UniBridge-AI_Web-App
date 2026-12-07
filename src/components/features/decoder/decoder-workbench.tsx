@@ -7,18 +7,18 @@ import { Mascot } from "@/components/layout/mascot";
 import { DecoderPanel } from "./decoder-panel";
 import { useDecoderStream } from "./use-decoder-stream";
 import { MAX_PDF_BYTES, MAX_PDF_PAGES } from "@/lib/pdf";
-import { getSample } from "@/data/samples";
-
-const SAMPLE_LECTURE = getSample("cs-lecture-graphs")?.text ?? "";
+import { DECODER_MAX_CHARS } from "@/lib/prompts/decoder";
 
 /**
- * Rojak Lecture Decoder: paste lecture text (PDF upload wiring comes with the
- * dashboard samples in step 0.5/2.x), stream two panels side by side.
- * `initialText` pre-fills the textarea when the page opens via `?sample=`.
+ * Rojak Lecture Decoder: upload a lecture PDF, then choose which output to
+ * read — Penjelasan Rojak or Exam Prediction — via buttons.
  */
 export function DecoderWorkbench({ initialText = "" }: { initialText?: string }) {
   const [lectureText, setLectureText] = useState(initialText);
+  const [pdfName, setPdfName] = useState<string | null>(null);
   const [inputWarning, setInputWarning] = useState<string | null>(null);
+  const [view, setView] = useState<"rojak" | "exam">("rojak");
+  const [lecturerTips, setLecturerTips] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { state, decode, stop } = useDecoderStream();
 
@@ -32,13 +32,29 @@ export function DecoderWorkbench({ initialText = "" }: { initialText?: string })
     form.append("file", file);
     try {
       const res = await fetch("/api/extract", { method: "POST", body: form });
-      const data = (await res.json()) as { error?: string; text?: string; truncated?: boolean; warning?: string | null };
+      const data = (await res.json()) as {
+        error?: string;
+        text?: string;
+        truncated?: boolean;
+        warning?: string | null;
+      };
       if (!res.ok || !data.text) {
+        setPdfName(null);
         setInputWarning(data.error ?? `Extraction failed (${res.status}).`);
         return;
       }
       setLectureText(data.text);
-      setInputWarning(data.truncated ? (data.warning ?? null) : null);
+      setPdfName(file.name);
+      // Two distinct cut-offs to warn about: page cap (server-side) and the
+      // decoder's per-request character cap (model context / latency).
+      const warnings: string[] = [];
+      if (data.truncated && data.warning) warnings.push(data.warning);
+      if (data.text.length > DECODER_MAX_CHARS) {
+        warnings.push(
+          `Decoding the first ${DECODER_MAX_CHARS.toLocaleString()} characters of this document — the rest is beyond the AI's per-request limit.`,
+        );
+      }
+      setInputWarning(warnings.length > 0 ? warnings.join(" ") : null);
     } catch {
       setInputWarning("Could not upload the PDF. Check your connection and try again.");
     }
@@ -55,23 +71,14 @@ export function DecoderWorkbench({ initialText = "" }: { initialText?: string })
         <div className="min-w-0 flex-1">
           <h1 className="text-h1 text-ink">Rojak Lecture Decoder</h1>
           <p className="text-small text-ink-2">
-            English lecture in, Manglish explanation and English exam summary out.
+            Upload an English lecture PDF → get a Penjelasan Rojak (Manglish) and an Exam Prediction
+            (English).
           </p>
         </div>
-        <Mascot name="excited" size="lg" speech="Paste your lecture, I decode!" />
+        <Mascot name="excited" size="lg" speech="Upload your lecture, I decode!" />
       </header>
 
       <div className="space-y-2">
-        <textarea
-          className="bg-canvas rounded-field border-line focus-visible:ring-ink min-h-40 w-full border p-4 text-body text-ink focus-visible:ring-2 focus-visible:ring-offset-2"
-          placeholder="Paste your English lecture notes here…"
-          value={lectureText}
-          onChange={(e) => {
-            setLectureText(e.target.value);
-            setInputWarning(null);
-          }}
-          disabled={busy}
-        />
         <div className="flex flex-wrap items-center gap-3">
           <input
             ref={fileInputRef}
@@ -84,17 +91,23 @@ export function DecoderWorkbench({ initialText = "" }: { initialText?: string })
               e.target.value = "";
             }}
           />
-          <Button variant="outline" size="sm" disabled={busy} onClick={() => fileInputRef.current?.click()}>
-            Upload PDF
+          <Button
+            variant={lectureText ? "default" : "outline"}
+            size="sm"
+            disabled={busy}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {lectureText ? "Change PDF" : "Upload PDF"}
           </Button>
-          <Button variant="outline" size="sm" disabled={busy} onClick={() => setLectureText(SAMPLE_LECTURE)}>
-            Use CS sample
-          </Button>
-          <Button size="sm" disabled={busy || !lectureText.trim()} onClick={() => void decode({ text: lectureText })}>
+          <Button size="sm" disabled={busy || !lectureText.trim()} onClick={() => void decode({ text: lectureText, lecturerTips })}>
             {busy ? "Decoding…" : "Decode"}
           </Button>
           {busy && (
-            <Button variant="ghost" size="sm" onClick={stop}>
+            <Button
+              size="sm"
+              className="bg-red-600 text-white hover:bg-red-700"
+              onClick={stop}
+            >
               Stop
             </Button>
           )}
@@ -102,6 +115,11 @@ export function DecoderWorkbench({ initialText = "" }: { initialText?: string })
             <span className="text-small text-ink-2">Decoded in {(state.elapsedMs / 1000).toFixed(1)} s</span>
           )}
         </div>
+        {pdfName && (
+          <p className="text-xs text-muted-foreground">
+            📄 <span className="font-medium text-foreground">{pdfName}</span>
+          </p>
+        )}
         {inputWarning && (
           <p className="bg-revision text-ink rounded-field p-3 text-small" role="alert">
             {inputWarning}
@@ -110,33 +128,103 @@ export function DecoderWorkbench({ initialText = "" }: { initialText?: string })
         {state.status === "error" && (
           <p className="bg-revision text-ink rounded-field p-3 text-small" role="alert">
             {state.error}{" "}
-            <button className="underline" onClick={() => void decode({ text: lectureText })}>
+            <button className="underline" onClick={() => void decode({ text: lectureText, lecturerTips })}>
               Retry
             </button>{" "}
-            — your text is kept.
+            — your document is kept.
           </p>
         )}
       </div>
 
-      <div className="grid min-h-0 gap-4 lg:grid-cols-2">
-        <DecoderPanel
-          title="Penjelasan Rojak"
-          subtitle="Manglish / bahasa santai, senior-to-junior style"
-          content={state.rojak}
-          streaming={busy}
-          accent="rojak"
-        />
-        <DecoderPanel
-          title="Exam Summary"
-          subtitle="Clean English — what the exam will ask"
-          content={state.summary}
-          streaming={busy}
-          accent="exam"
-        />
+      <div className="space-y-3">
+        {/* View switcher: user picks which output to read */}
+        <div className="flex gap-2" role="tablist" aria-label="Decoder output view">
+          <Button
+            variant={view === "rojak" ? "default" : "outline"}
+            size="sm"
+            role="tab"
+            aria-selected={view === "rojak"}
+            onClick={() => setView("rojak")}
+          >
+            Penjelasan Rojak
+          </Button>
+          <Button
+            variant={view === "exam" ? "default" : "outline"}
+            size="sm"
+            role="tab"
+            aria-selected={view === "exam"}
+            onClick={() => setView("exam")}
+          >
+            Exam Prediction
+          </Button>
+        </div>
+
+        {view === "exam" && (
+          <div className="rounded-card border border-line bg-panel p-3 space-y-2">
+            <label htmlFor="lecturer-tips" className="text-xs font-medium text-foreground">
+              Optional — tips from your lecturer about the exam{" "}
+              <span className="text-muted-foreground font-normal">
+                (e.g. &ldquo;section B will focus on recursion&rdquo;). Woven into the prediction.
+              </span>
+            </label>
+            <textarea
+              id="lecturer-tips"
+              rows={2}
+              maxLength={2000}
+              className="w-full rounded-field border border-line bg-canvas p-2 text-sm outline-none focus-visible:ring-ink focus-visible:ring-2"
+              placeholder="What did your lecturer say might come out?"
+              value={lecturerTips}
+              onChange={(e) => setLecturerTips(e.target.value)}
+              disabled={busy}
+            />
+            <div>
+              <Button
+                size="sm"
+                disabled={busy || !lectureText.trim()}
+                onClick={() => void decode({ text: lectureText, lecturerTips })}
+              >
+                {busy
+                  ? "Generating…"
+                  : lecturerTips.trim()
+                    ? "Generate now"
+                    : "Generate without tips"}
+              </Button>
+              {busy && (
+                <Button
+                  size="sm"
+                  className="ml-2 bg-red-600 text-white hover:bg-red-700"
+                  onClick={stop}
+                >
+                  Stop
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {view === "rojak" ? (
+          <DecoderPanel
+            title="Penjelasan Rojak"
+            subtitle="Manglish / bahasa santai, senior-to-junior style"
+            content={state.rojak}
+            streaming={busy}
+            accent="rojak"
+            sourceName={pdfName}
+          />
+        ) : (
+          <DecoderPanel
+            title="Exam Prediction"
+            subtitle="AI prediction of likely exam questions — not a guarantee"
+            content={state.summary}
+            streaming={busy}
+            accent="exam"
+            sourceName={pdfName}
+          />
+        )}
       </div>
 
       <p className="text-label text-ink-2">
-        PDFs: max {MAX_PDF_BYTES / 1024 / 1024} MB, first {MAX_PDF_PAGES} pages.
+        PDFs: max {MAX_PDF_BYTES / 1024 / 1024} MB, up to {MAX_PDF_PAGES} pages. The AI decodes the first {DECODER_MAX_CHARS.toLocaleString()} characters per request; long documents are cut with a warning.
       </p>
     </div>
   );
