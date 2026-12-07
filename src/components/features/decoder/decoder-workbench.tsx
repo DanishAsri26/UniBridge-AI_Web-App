@@ -85,6 +85,7 @@ export function DecoderWorkbench({
           );
         }
         setInputWarning(warnings.length > 0 ? warnings.join(" ") : null);
+        setExtracting(false);
         return;
       } catch {
         clearTimeout(timeout);
@@ -92,6 +93,7 @@ export function DecoderWorkbench({
         // network/abort failure: retry once before showing the error
       }
     }
+    setExtracting(false);
     setInputWarning(`${lastError} Your previously loaded file is still active.`);
   }
 
