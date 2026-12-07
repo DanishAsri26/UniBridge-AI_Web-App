@@ -132,6 +132,16 @@ export default function LoginPage() {
         </section>
 
         <p className="text-small text-ink-2">
+          New here?{" "}
+          <Link
+            href="/signup"
+            className="text-ink focus-visible:ring-ink rounded-full font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            Create an account
+          </Link>
+          .
+        </p>
+        <p className="text-small text-ink-2">
           No account needed for a quick try —{" "}
           <Link
             href="/dashboard"
