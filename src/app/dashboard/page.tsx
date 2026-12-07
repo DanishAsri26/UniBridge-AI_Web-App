@@ -1,5 +1,6 @@
 import { AppShell } from "@/components/layout/app-shell";
 import { DemoModePill } from "@/components/layout/demo-mode-pill";
+import { DashboardGreeting } from "@/components/layout/dashboard-greeting";
 import { Mascot } from "@/components/layout/mascot";
 import { SampleGrid } from "./sample-grid";
 
@@ -20,6 +21,7 @@ export default function DashboardPage() {
               <h1 className="text-display">
                 Faham rojak, <span lang="ms">hantar formal.</span>
               </h1>
+              <DashboardGreeting />
               <p className="text-body text-ink-2 max-w-[70ch]">
                 Understand lectures in Manglish. Submit in Formal Malay or Academic English.
               </p>
