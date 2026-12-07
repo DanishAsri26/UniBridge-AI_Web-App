@@ -1,7 +1,6 @@
-import type { Metadata } from "next";
-import { History } from "lucide-react";
 "use client";
 
+import { History } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
 import { DemoModePill } from "@/components/layout/demo-mode-pill";
 import { Mascot } from "@/components/layout/mascot";
@@ -9,15 +8,14 @@ import { RecentWorkList } from "@/components/layout/recent-work-list";
 import { VivaClarityChart } from "@/components/layout/viva-clarity-chart";
 import { useVivaHistory } from "@/components/features/viva/use-viva-history";
 
-export const metadata: Metadata = { title: "History — UniBridge AI" };
-
 /**
- * History page: the viva clarity chart and recent work that used to live in
- * the dashboard right panel, as full-width cards. Each Recent item links to
- * the feature page with the sample pre-filled. Data is Demo Mode placeholder
- * data (src/data/samples/demo-dashboard.ts) — the pill says so.
+ * History page: the viva clarity chart and recent work as full-width cards.
+ * Signed in: real saved rounds from Supabase. Anonymous (Demo Mode):
+ * placeholder data from src/data/samples/demo-dashboard.ts.
  */
 export default function HistoryPage() {
+  const vivaHistory = useVivaHistory();
+
   return (
     <AppShell>
       <div className="flex flex-col gap-8">
@@ -38,10 +36,13 @@ export default function HistoryPage() {
         {/* Stacked at every width: chart on top, recent below (team call 2026-12-07). */}
         <div className="flex flex-col gap-6">
           <div className="bg-viva rounded-card p-6">
-            <VivaClarityChart />
+            <VivaClarityChart
+              rounds={vivaHistory.rounds}
+              latestScore={vivaHistory.latestScore}
+            />
           </div>
           <div className="bg-viva rounded-card p-6">
-            <RecentWorkList />
+            <RecentWorkList history={vivaHistory} />
           </div>
         </div>
       </div>
