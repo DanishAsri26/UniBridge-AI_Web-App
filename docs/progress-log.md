@@ -48,6 +48,7 @@ quality disappoints in testing.
 
 | Date | Decision | Reason |
 |------|----------|--------|
+| 2026-12-07 | Sign-in has no email domain restriction: any valid email can use a magic link (ALLOWED_EMAIL_DOMAINS is optional, empty means allow all). Decided by Den. Our campus has no .edu.my domain | Campus has no .edu.my domain |
 | 2026-12-05 | ILMUcode is the only AI coding tool; team rules in AGENTS.md | Hackathon rule |
 | 2026-12-05 | GitHub flow: feature branches, 1-approval PRs, squash merge, protected main | 3 people in parallel; main always deployable |
 | 2026-12-05 | ilmu-v3.1 (low effort) for decoder/polisher/scorecard; ilmu-mini-v3.3 for viva turns | ILMU recommends v3.1 for BM; mini is fast/cheap |
