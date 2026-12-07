@@ -11,6 +11,8 @@ type VivaScorecardProps = {
   /** Needed for the Markdown export (persona name + material title line). */
   transcript: VivaTurn[];
   materialTitle: string;
+  saveStatus: "idle" | "saving" | "saved" | "error";
+  onRetrySave: () => void;
   onTryAgain: () => void;
   onSwitchPersona: () => void;
 };
@@ -124,6 +126,22 @@ export function VivaScorecard(props: VivaScorecardProps) {
           Export
         </Button>
       </div>
+
+      {/* Step 1.7: persist state for signed-in users; anonymous stays silent. */}
+      {props.saveStatus === "saving" && (
+        <p className="text-sm text-muted-foreground">Saving to your account…</p>
+      )}
+      {props.saveStatus === "saved" && (
+        <p className="text-sm text-muted-foreground">Saved to your account ✓</p>
+      )}
+      {props.saveStatus === "error" && (
+        <p className="text-sm text-muted-foreground">
+          Could not save this round.{" "}
+          <button className="underline" onClick={props.onRetrySave}>
+            Retry
+          </button>
+        </p>
+      )}
     </div>
   );
 }

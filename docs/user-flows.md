@@ -11,7 +11,7 @@ Six flows. **Flow A (judge demo) is top priority:** one click, no sign-in, under
 End state: all three MVP features tried in under 5 minutes.
 
 ## Flow B: Sign in with university email
-Email checked for `.edu.my`. Non-`.edu.my` → error + Demo Mode link. `.edu.my` → magic link → dashboard.
+Email checked against the optional ALLOWED_EMAIL_DOMAINS allowlist: any valid email; optional ALLOWED_EMAIL_DOMAINS allowlist. Magic link → dashboard. Non-allowed domain (only when configured) → error + Demo Mode link.
 
 ## Flow C: Rojak Lecture Decoder
 Upload PDF / paste text / pick sample → validate (PDF or ≤10 MB; >10 pages warns) → server extracts text → two streaming panels: **Penjelasan Rojak** (Manglish/casual BM with Malaysian analogies) and **Exam Summary** (clean English). ILMU fails → Retry button, input kept.
@@ -29,7 +29,7 @@ Add results to revision sheet → reorder/remove → download Markdown or print 
 | Route | Purpose |
 |---|---|
 | `/` | Landing: pitch, Try Demo, Sign in |
-| `/login` | .edu.my magic-link sign-in |
+| `/login` | Magic-link sign-in — any valid email; optional ALLOWED_EMAIL_DOMAINS allowlist |
 | `/dashboard` | Sample cards, recent items |
 | `/decoder` | Lecture Decoder |
 | `/polisher` | Register Polisher |
