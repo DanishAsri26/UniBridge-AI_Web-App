@@ -30,8 +30,9 @@ const MAX_SCORE = 10;
 /** Rounds that stay labelled below 640px; the rest hide (sm:block). */
 const KEY_ROUNDS = new Set(["R1", "R5", "R10"]);
 
-/** x position of round i (0-based) — one point per round, evenly spaced. */
+/** x position of round i (0-based), evenly spaced. A single point centres. */
 function xAt(i: number, count: number): number {
+  if (count <= 1) return (PLOT.left + PLOT.right) / 2;
   return PLOT.left + (i * (PLOT.right - PLOT.left)) / (count - 1);
 }
 

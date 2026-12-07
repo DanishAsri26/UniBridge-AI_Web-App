@@ -235,7 +235,7 @@ export function ProfileView() {
           <VivaClarityChart rounds={vivaHistory.rounds} latestScore={vivaHistory.latestScore} />
         </div>
         <div className="bg-viva rounded-card p-6">
-          <RecentWorkList />
+          <RecentWorkList history={vivaHistory} />
         </div>
       </section>
 
