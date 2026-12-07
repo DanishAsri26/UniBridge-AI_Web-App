@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { POLISH_VOCAB_SEPARATOR } from "@/lib/prompts/polisher";
+import { POLISH_VOCAB_SEPARATOR_RE } from "@/lib/prompts/polisher";
 import type { PolisherTarget } from "@/data/samples";
 
 export type PolisherStatus = "idle" | "polishing" | "done" | "error";
@@ -18,6 +18,8 @@ export type PolisherState = {
   vocab: VocabChange[];
   error: string;
   elapsedMs: number | null;
+  /** true when the model sent no separator line at all (vocab stays empty). */
+  vocabMissing: boolean;
   /** true when the server served the cached demo answer (x-demo-fallback: 1). */
   demoFallback: boolean;
 };
@@ -28,6 +30,7 @@ const INITIAL: PolisherState = {
   vocab: [],
   error: "",
   elapsedMs: null,
+  vocabMissing: false,
   demoFallback: false,
 };
 
@@ -39,10 +42,22 @@ function parseVocabLine(line: string): VocabChange | null {
 }
 
 /**
- * Streams /api/polish and splits the raw output at the POLISH_VOCAB_SEPARATOR
- * line: text before → polished text, lines after → vocabulary changes. Vocab
- * lines that are still arriving are ignored, so nothing flickers while
- * streaming.
+ * Split the raw output at the (tolerantly matched) separator: text before →
+ * polished text, lines after → vocabulary changes. Vocab lines that are still
+ * arriving are ignored, so nothing flickers while streaming.
+ */
+function splitPolish(raw: string): { polished: string; vocab: VocabChange[]; found: boolean } {
+  const match = POLISH_VOCAB_SEPARATOR_RE.exec(raw);
+  if (!match) return { polished: raw, vocab: [], found: false };
+  const polished = raw.slice(0, match.index).trim();
+  const vocab = parseVocabBlock(raw.slice(match.index + match[0].length));
+  return { polished, vocab, found: true };
+}
+/**
+ * Streams /api/polish and splits the raw output at the separator line via
+ * splitPolish. If the model never sends a separator, the polished text is
+ * still shown and vocab stays empty (flagged via vocabMissing) instead of
+ * erroring.
  */
 export function usePolisherStream() {
   const [state, setState] = useState<PolisherState>(INITIAL);
@@ -77,28 +92,27 @@ export function usePolisherStream() {
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let raw = "";
-        let split = false;
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
           raw += decoder.decode(value, { stream: true });
-          const sepIdx = raw.indexOf(POLISH_VOCAB_SEPARATOR);
-          if (sepIdx !== -1) split = true;
+          const parts = splitPolish(raw);
           setState((s) => ({
             ...s,
             status: "polishing",
-            polished: split ? raw.slice(0, sepIdx).trim() : raw,
-            vocab: split ? parseVocabBlock(raw.slice(sepIdx + POLISH_VOCAB_SEPARATOR.length)) : [],
+            polished: parts.polished,
+            vocab: parts.vocab,
           }));
         }
 
-        if (!split) {
-          throw new Error("Model reply was missing the vocabulary list. Try again.");
-        }
+        const parts = splitPolish(raw);
         setState((s) => ({
           ...s,
           status: "done",
           elapsedMs: Math.round(performance.now() - started),
+          polished: parts.polished,
+          vocab: parts.vocab,
+          vocabMissing: !parts.found,
         }));
       } catch (e) {
         if ((e as Error).name === "AbortError") return;

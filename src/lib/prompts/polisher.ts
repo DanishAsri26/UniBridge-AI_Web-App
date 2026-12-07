@@ -16,6 +16,14 @@ import type { PolisherTarget } from "@/data/samples";
 
 export const POLISH_VOCAB_SEPARATOR = "=====VOCABULARY=====";
 
+/**
+ * The model sometimes writes the separator with different dash/equal mixes
+ * (e.g. "=====VOCABULARY-----"), so the split is tolerant: case-insensitive,
+ * 3+ "=" or "-" on each side, optional spaces. Matches lines like
+ * "=====VOCABULARY=====", "---- vocabulary ----", "===== VOCABULARY -----".
+ */
+export const POLISH_VOCAB_SEPARATOR_RE = /[=-]{3,}[ \t]*VOCABULARY[ \t]*[=-]{3,}/i;
+
 export const polishInputSchema = z.object({
   text: z
     .string()
@@ -58,7 +66,7 @@ pasal → mengenai | kena → perlu | banyak gila → amat ketara / sangat banya
 
 Output format (plain text, no markdown fences, no JSON):
 1. The full polished text first. Start directly with the first line of the polished text — no preamble like "Here is".
-2. Then ONE line containing only:
+2. Then ONE line containing ONLY this exact separator (repeat it exactly, same characters, no spaces, no extra dashes):
 =====VOCABULARY=====
 3. Then one vocabulary change per line, in this exact format:
 casual word ||| formal word ||| short reason
