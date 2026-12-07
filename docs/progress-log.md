@@ -49,6 +49,8 @@ quality disappoints in testing.
 
 | Date | Decision | Reason |
 |------|----------|--------|
+| 2026-12-07 | **Drop the `.edu.my`-only sign-in rule** (team discussion, Den + Abel) | Malaysian students use many different university email domains — not all universities are on `.edu.my` — so a hard domain filter would lock real users out. Sign-in becomes any-email magic link. Step 1.7 auth code (with the domain gate) exists in closed PR #26 for post-hackathon use; the rail's sign-in link stays demo-inert per the "no sign-in for demo" call. |
+| 2026-12-07 | No sign-in for the hackathon demo — Demo Mode only | Auth needs real users + production readiness by submission time; judges test via Demo Mode without login (plan cut-line rule) |
 | 2026-12-05 | ILMUcode is the only AI coding tool; team rules in AGENTS.md | Hackathon rule |
 | 2026-12-05 | GitHub flow: feature branches, 1-approval PRs, squash merge, protected main | 3 people in parallel; main always deployable |
 | 2026-12-05 | ilmu-v3.1 (low effort) for decoder/polisher/scorecard; ilmu-mini-v3.3 for viva turns | ILMU recommends v3.1 for BM; mini is fast/cheap |
