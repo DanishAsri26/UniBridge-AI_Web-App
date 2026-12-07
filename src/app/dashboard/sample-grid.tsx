@@ -55,7 +55,7 @@ export function SampleGrid() {
               <FeatureCard
                 feature={getFeature("revision")}
                 title="Revision sheet"
-                subtitle="Your study guide · 4 items ready to export"
+                subtitle="Your study guide · save results from any feature"
                 href="/revision"
               />
             ) : null}
