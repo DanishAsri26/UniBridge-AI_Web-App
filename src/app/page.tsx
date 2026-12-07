@@ -73,6 +73,12 @@ export default function Home() {
             Try Demo Mode
           </Link>
           <Link
+            href="/signup"
+            className="border-line text-ink border bg-transparent focus-visible:ring-ink rounded-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas inline-flex h-11 items-center px-6 font-semibold text-body"
+          >
+            Sign up
+          </Link>
+          <Link
             href="/login"
             className="border-line text-ink border bg-transparent focus-visible:ring-ink rounded-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas inline-flex h-11 items-center px-6 font-semibold text-body"
           >

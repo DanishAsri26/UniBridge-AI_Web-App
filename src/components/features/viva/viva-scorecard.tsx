@@ -1,7 +1,10 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { VIVA_PERSONA_LABELS, VIVA_SCORE_SCALE, type VivaPersona, type VivaScore, type VivaTurn } from "@/lib/prompts/viva";
+import { addRevisionItem, listRevisionItems } from "@/lib/revision";
 import { overallScore } from "./use-viva-score";
 
 type VivaScorecardProps = {
@@ -74,6 +77,7 @@ export function VivaScorecard(props: VivaScorecardProps) {
   const { score } = props;
   const overall = overallScore(score);
   const ms = props.language === "ms";
+  const [addedToRevision, setAddedToRevision] = useState(false);
 
   function exportMarkdown() {
     const md = buildMarkdown(props, overall);
@@ -83,6 +87,30 @@ export function VivaScorecard(props: VivaScorecardProps) {
     a.download = "viva-scorecard.md";
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  /** Add the scorecard to the revision sheet (localStorage, no login needed).
+   * Same title = same round: a second click updates the existing item instead
+   * of stacking a duplicate. */
+  function addToRevisionSheet() {
+    const title = `Viva scorecard, ${VIVA_PERSONA_LABELS[props.persona]}`;
+    const body = [
+      `Overall: ${overall}/${VIVA_SCORE_SCALE}`,
+      ``,
+      `Verdict: ${score.verdict}`,
+      ``,
+      ...score.answers.map(
+        (a, i) => `- Q${i + 1} ${a.label}: ${a.score}/${VIVA_SCORE_SCALE} — ${a.comment}`,
+      ),
+      ``,
+      `Tips:`,
+      ...score.tips.map((t) => `- ${t}`),
+    ].join("\n");
+    const existing = listRevisionItems().find((item) => item.title === title && item.body === body);
+    if (!existing) {
+      addRevisionItem({ source: "viva", title, body });
+    }
+    setAddedToRevision(true);
   }
 
   return (
@@ -122,10 +150,22 @@ export function VivaScorecard(props: VivaScorecardProps) {
         <Button variant="outline" size="sm" onClick={props.onSwitchPersona}>
           Switch persona
         </Button>
+        <Button variant="outline" size="sm" onClick={addToRevisionSheet}>
+          Add to revision sheet
+        </Button>
         <Button variant="ghost" size="sm" onClick={exportMarkdown}>
           Export
         </Button>
       </div>
+
+      {addedToRevision && (
+        <p className="text-sm text-muted-foreground">
+          Added to revision sheet —{" "}
+          <Link href="/revision" className="underline">
+            open it
+          </Link>
+        </p>
+      )}
 
       {/* Step 1.7: persist state for signed-in users; anonymous stays silent. */}
       {props.saveStatus === "saving" && (

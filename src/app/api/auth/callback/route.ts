@@ -24,6 +24,33 @@ export async function GET(req: Request) {
       await supabase.auth.signOut();
       return NextResponse.redirect(`${origin}/login?error=domain`);
     }
+
+    // Best-effort profile fill from sign-up metadata: copy university into
+    // the user's own profiles row when it is still null. Uses the same
+    // anon-key session client so RLS applies. Failures never block sign-in.
+    try {
+      const metadata = (data.user.user_metadata ?? {}) as { university?: unknown };
+      const university = typeof metadata.university === "string" ? metadata.university.trim() : "";
+      if (university) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("university")
+          .eq("id", data.user.id)
+          .single();
+        if (profile && profile.university === null) {
+          const { error: updateError } = await supabase
+            .from("profiles")
+            .update({ university })
+            .eq("id", data.user.id);
+          if (updateError) {
+            console.error("[api/auth/callback] profiles university update failed:", updateError.message);
+          }
+        }
+      }
+    } catch (profileError) {
+      console.error("[api/auth/callback] profile fill skipped:", profileError);
+    }
+
     return NextResponse.redirect(`${origin}/dashboard`);
   } catch (e) {
     console.error("[api/auth/callback] Supabase unavailable:", e);
