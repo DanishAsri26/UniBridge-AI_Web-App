@@ -30,12 +30,16 @@ export function useVivaScore(
   const transcriptRef = useRef(transcript);
   transcriptRef.current = transcript;
   const autoFiredRef = useRef(false);
+  /** In-flight scoring fetch, aborted by reset() so a stale result can never
+   * resurrect the previous round's scorecard. */
+  const abortRef = useRef<AbortController | null>(null);
 
   const run = useCallback(
     async (reqInput: VivaScoreInput, reqTranscript: VivaTurn[]) => {
-      externalAbort?.abort();
+      abortRef.current?.abort();
       const controller = new AbortController();
-      // Let Stop cancel scoring too: piggyback on the external controller.
+      abortRef.current = controller;
+      // Also cancel when Stop aborts the shared external controller.
       externalAbort?.signal.addEventListener("abort", () => controller.abort(), { once: true });
 
       setStatus("scoring");
@@ -78,12 +82,15 @@ export function useVivaScore(
   }, [input, run]);
 
   const reset = useCallback(() => {
-    externalAbort?.abort();
+    // Abort any in-flight scoring fetch so a late result can't overwrite the
+    // cleared state when Try again / Switch persona starts a fresh round.
+    abortRef.current?.abort();
+    abortRef.current = null;
     autoFiredRef.current = false;
     setStatus("idle");
     setScore(null);
     setError("");
-  }, [externalAbort]);
+  }, []);
 
   return { status, score, error, retry, reset };
 }

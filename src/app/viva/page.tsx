@@ -37,7 +37,10 @@ export default function VivaPage() {
     vivaScore.reset();
     setShowSetup(false);
     lastRequestRef.current = setup;
-    void ask(setup);
+    // ask() closes over the pre-reset transcript (still 3 turns), so pass an
+    // explicit empty transcript — otherwise the server treats this as the
+    // final turn and replies with a closing line instead of Question 1.
+    void ask(setup, []);
   }
 
   /** Switch persona: back to the setup form with the material kept. */
