@@ -1,16 +1,17 @@
 import { AppShell } from "@/components/layout/app-shell";
-import { DashboardRightPanel } from "@/components/layout/dashboard-right-panel";
 import { DemoModePill } from "@/components/layout/demo-mode-pill";
 import { Mascot } from "@/components/layout/mascot";
 import { SampleGrid } from "./sample-grid";
 
 /**
  * Dashboard (Flow A step 2, design guide section 4): the first screen judges
- * see after Try Demo Mode. Works with no login and no database.
+ * see after Try Demo Mode. Works with no login and no database. The greeting,
+ * viva chart and recent work moved to /history (team feedback 2026-12-07);
+ * the main content now uses the full width.
  */
 export default function DashboardPage() {
   return (
-    <AppShell rightPanel={<DashboardRightPanel />}>
+    <AppShell>
       <div className="flex flex-col gap-8">
         <DemoModePill />
         <div className="flex flex-col gap-4">
