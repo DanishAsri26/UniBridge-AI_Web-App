@@ -6,14 +6,18 @@ Malaysian students study in two languages at once — lectures and slides in Eng
 but the way they actually understand and talk about the material is Manglish / Bahasa
 Melayu. UniBridge AI bridges that gap with three focused tools:
 
-1. **Rojak Lecture Decoder** — paste an English lecture (or upload the slides PDF) and get
-   a *Penjelasan Rojak*: a casual Manglish/casual-BM breakdown with Malaysian analogies
-   (LRT, mamak, hostel, group assignment), side by side with a clean **Exam Summary**
-   answering "what will be asked in the exam?".
+1. **Rojak Lecture Decoder** — upload an English lecture PDF (up to 100 pages) and get
+   a *Penjelasan Rojak*: a casual Manglish/casual-BM per-page breakdown with Malaysian analogies
+   (LRT, mamak, hostel, group assignment), plus an **Exam Prediction** table showing what is
+   *likely* to be asked and what to prepare — with optional lecturer tips woven in. Both
+   outputs export to PDF and save to your revision sheet.
 2. **Academic Register Polisher** — turn rough Manglish notes into formal **Bahasa Melayu
    Tinggi** (DBP terminology) or **Academic English**, with the vocabulary changes explained.
-3. **Malaysian Lecturer Viva Simulator** — face 3 questions from a **Friendly Tutor** or a
-   **Strict FYP Panel**, then get a clarity score and tips, just like the real thing.
+3. **Malaysian Lecturer Viva Simulator** — choose **3, 5 or 10 questions** from a **Friendly Tutor** or a
+   **Strict FYP Panel**, then get a clarity score, a **weakness analysis** with concrete advice, and a
+   scorecard you can export as PDF or save to your revision sheet — just like the real thing.
+4. **Revision Sheet** — save any result (decoder, polisher, viva scorecard) to a personal
+   study guide, reorder items, and export everything as Markdown or PDF.
 
 ## 🌐 Live demo
 
@@ -47,6 +51,8 @@ Copy `.env.example` to `.env.local` and fill in:
 | `ILMU_MODEL_ASR` | Speech-to-text model (voice input, nice-to-have) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key (RLS-protected) |
+| `NEXT_PUBLIC_APP_URL` | Public app URL — base for auth email redirects (set to the Vercel URL in production) |
+| `ALLOWED_EMAIL_DOMAINS` | Optional sign-in domain allowlist; empty allows all emails |
 | `DEMO_FALLBACK` | Set `1` during demo runs to serve cached answers when ILMU is slow/down; leave `0` otherwise |
 
 Never commit `.env.local` or any real key.
@@ -82,7 +88,7 @@ Full working rules live in [AGENTS.md](AGENTS.md).
 - **Next.js 15** (App Router) + React 19 + TypeScript — no `any`, functional components
 - **Tailwind CSS v4** + shadcn/ui (radix) + Lucide icons, design tokens only
 - **ILMU API** via the `openai` SDK (OpenAI-compatible), streaming everywhere the user waits
-- **Supabase** — auth (magic link: any valid email; optional ALLOWED_EMAIL_DOMAINS allowlist) + Postgres with RLS on every table
+- **Supabase** — auth (magic link + email/password sign-up, editable profiles with mascot avatars, per-user data via RLS) + Postgres with RLS on every table
 - **unpdf** for PDF text extraction (first 10 pages, never raw PDFs to the model)
 - **Zod** for validation, **react-markdown** for rendering, **pnpm** as package manager
 - Deployed on **Vercel**
