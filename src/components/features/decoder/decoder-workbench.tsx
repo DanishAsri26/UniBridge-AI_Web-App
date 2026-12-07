@@ -37,34 +37,59 @@ export function DecoderWorkbench({
     }
     const form = new FormData();
     form.append("file", file);
-    try {
-      const res = await fetch("/api/extract", { method: "POST", body: form });
+
+    // The multipart POST goes through the session-refresh middleware, which can
+    // briefly stall while auth cookies refresh — a transient failure retries
+    // once automatically. The previously loaded file is NEVER removed on
+    // failure: changing files requires no manual cleanup.
+    const extractOnce = async (signal: AbortSignal) => {
+      const res = await fetch("/api/extract", {
+        method: "POST",
+        body: form,
+        signal,
+        // avoid browser-level cache weirdness on repeated Change-PDF clicks
+        headers: { "Cache-Control": "no-cache" },
+      });
       const data = (await res.json()) as {
         error?: string;
         text?: string;
         truncated?: boolean;
         warning?: string | null;
       };
-      if (!res.ok || !data.text) {
-        setPdfName(null);
-        setInputWarning(data.error ?? `Extraction failed (${res.status}).`);
+      return { res, data };
+    };
+
+    let lastError = "";
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 30_000);
+      try {
+        const { res, data } = await extractOnce(controller.signal);
+        clearTimeout(timeout);
+        if (!res.ok || !data.text) {
+          lastError = data.error ?? `Extraction failed (${res.status}).`;
+          break; // server gave a real answer — retrying won't change it
+        }
+        setLectureText(data.text);
+        setPdfName(file.name);
+        // Two distinct cut-offs to warn about: page cap (server-side) and the
+        // decoder's per-request character cap (model context / latency).
+        const warnings: string[] = [];
+        if (data.truncated && data.warning) warnings.push(data.warning);
+        if (data.text.length > DECODER_MAX_CHARS) {
+          warnings.push(
+            `Decoding the first ${DECODER_MAX_CHARS.toLocaleString()} characters of this document — the rest is beyond the AI's per-request limit.`,
+          );
+        }
+        setInputWarning(warnings.length > 0 ? warnings.join(" ") : null);
         return;
+      } catch {
+        clearTimeout(timeout);
+        lastError = "Could not upload the PDF. Check your connection and try again.";
+        // network/abort failure: retry once before showing the error
       }
-      setLectureText(data.text);
-      setPdfName(file.name);
-      // Two distinct cut-offs to warn about: page cap (server-side) and the
-      // decoder's per-request character cap (model context / latency).
-      const warnings: string[] = [];
-      if (data.truncated && data.warning) warnings.push(data.warning);
-      if (data.text.length > DECODER_MAX_CHARS) {
-        warnings.push(
-          `Decoding the first ${DECODER_MAX_CHARS.toLocaleString()} characters of this document — the rest is beyond the AI's per-request limit.`,
-        );
-      }
-      setInputWarning(warnings.length > 0 ? warnings.join(" ") : null);
-    } catch {
-      setInputWarning("Could not upload the PDF. Check your connection and try again.");
     }
+    setInputWarning(`${lastError} Your previously loaded file is still active.`);
   }
 
   const busy = state.status === "decoding";
