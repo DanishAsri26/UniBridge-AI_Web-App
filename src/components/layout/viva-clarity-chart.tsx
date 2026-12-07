@@ -23,7 +23,7 @@ import { getFeature } from "./features";
  * title/desc and the visually hidden table.
  */
 const VIEW_WIDTH = 320;
-const VIEW_HEIGHT = 182;
+const VIEW_HEIGHT = 150;
 /** Plot area inside the viewBox: left pads the y labels, top pads the latest score. */
 const PLOT = { left: 24, right: 306, top: 40, bottom: 152 };
 const MAX_SCORE = 10;
