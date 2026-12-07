@@ -68,8 +68,8 @@ The judge demo path (Flow A: Demo Mode → Decoder → Polisher → Viva) is the
 - Done when: a full round incl. scorecard takes under 2 min of AI time.
 
 ### Step 1.7: University sign-in (US-2) — Abel
-- Supabase magic link, `.edu.my` domain check, save documents and results.
-- Done when: a .edu.my user signs in and sees saved results after refresh.
+- Supabase magic link, any valid email address (optional ALLOWED_EMAIL_DOMAINS allowlist), save documents and results.
+- Done when: a user signs in with any valid email and sees saved results after refresh.
 
 ### Step 1.8: Integration — Den
 - Merge all three features, connect dashboard cards, fix conflicts.
