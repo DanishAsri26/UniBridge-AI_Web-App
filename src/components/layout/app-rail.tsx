@@ -3,6 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { History, Home } from "lucide-react";
 import { FEATURES } from "./features";
 
@@ -15,6 +17,20 @@ import { FEATURES } from "./features";
  */
 export function AppRail() {
   const pathname = usePathname();
+  const [signedIn, setSignedIn] = useState(false);
+
+  useEffect(() => {
+    try {
+      const supabase = getSupabaseBrowserClient();
+      supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user));
+      const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+        setSignedIn(!!session);
+      });
+      return () => sub.subscription.unsubscribe();
+    } catch {
+      // Supabase env vars missing (Demo Mode): stay signed-out UI.
+    }
+  }, []);
 
   const items = [
     { name: "Home", href: "/dashboard", icon: Home },
@@ -69,9 +85,9 @@ export function AppRail() {
           </ul>
         </div>
         <Link
-          href="/login"
-          aria-label="Sign in"
-          title="Sign in"
+          href={signedIn ? "/profile" : "/login"}
+          aria-label={signedIn ? "Your profile" : "Sign in"}
+          title={signedIn ? "Your profile" : "Sign in"}
           className="bg-canvas focus-visible:ring-ink focus-visible:ring-offset-panel focus-visible:ring-2 focus-visible:ring-offset-2 rounded-full flex h-11 w-11 items-center justify-center overflow-hidden"
         >
           <Image
