@@ -81,6 +81,23 @@ export function AppRail() {
               priority
             />
           </Link>
+          {/* Profile button: directly below the logo when signed in. */}
+          {signedIn && (
+            <Link
+              href="/profile"
+              aria-label="Your profile"
+              title="Your profile"
+              className="bg-canvas focus-visible:ring-ink focus-visible:ring-offset-panel focus-visible:ring-2 focus-visible:ring-offset-2 rounded-full flex h-11 w-11 items-center justify-center overflow-hidden"
+            >
+              <Image
+                src={avatarSrc}
+                alt=""
+                width={44}
+                height={44}
+                className="object-cover"
+              />
+            </Link>
+          )}
           <ul className="flex flex-col items-center gap-4">
             {items.map((item) => (
               <li key={item.href}>
@@ -101,20 +118,22 @@ export function AppRail() {
             ))}
           </ul>
         </div>
-        <Link
-          href={signedIn ? "/profile" : "/login"}
-          aria-label={signedIn ? "Your profile" : "Sign in"}
-          title={signedIn ? "Your profile" : "Sign in"}
-          className="bg-canvas focus-visible:ring-ink focus-visible:ring-offset-panel focus-visible:ring-2 focus-visible:ring-offset-2 rounded-full flex h-11 w-11 items-center justify-center overflow-hidden"
-        >
-          <Image
-            src={avatarSrc}
-            alt=""
-            width={44}
-            height={44}
-            className="object-cover"
-          />
-        </Link>
+        {!signedIn && (
+          <Link
+            href="/login"
+            aria-label="Sign in"
+            title="Sign in"
+            className="bg-canvas focus-visible:ring-ink focus-visible:ring-offset-panel focus-visible:ring-2 focus-visible:ring-offset-2 rounded-full flex h-11 w-11 items-center justify-center overflow-hidden"
+          >
+            <Image
+              src={avatarSrc}
+              alt=""
+              width={44}
+              height={44}
+              className="object-cover"
+            />
+          </Link>
+        )}
       </nav>
 
       {/* Bottom tab bar (< 768px) */}

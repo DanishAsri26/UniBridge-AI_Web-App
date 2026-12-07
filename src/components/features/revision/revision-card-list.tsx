@@ -85,7 +85,17 @@ function RevisionCard({
 }) {
   const [expanded, setExpanded] = useState(false);
   const feature = FEATURES.find((f) => f.id === item.source);
-  const preview = item.body.length > 180 ? `${item.body.slice(0, 180).trimEnd()}…` : item.body;
+  // Plain-text preview: strip markdown symbols (table pipes, bold, headings)
+  // so the collapsed card reads cleanly. Full content via View / Download PDF.
+  const preview = item.body
+    .replace(/^#+\s+/gm, "")
+    .replace(/\*\*/g, "")
+    .replace(/^\|.*\|$/gm, (line) => line.replace(/\|/g, " ").replace(/\s+/g, " ").trim())
+    .replace(/^[-*]\s+/gm, "• ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 160);
+  const previewText = `${preview}${preview.length < item.body.replace(/\s+/g, " ").length ? "…" : ""}`;
 
   return (
     <li className="rounded-card border border-line bg-card p-5 print:break-inside-avoid">
@@ -133,7 +143,7 @@ function RevisionCard({
           <ReactMarkdown remarkPlugins={[remarkGfm]}>{item.body}</ReactMarkdown>
         </div>
       ) : (
-        <p className="mt-2 text-small text-ink-2">{preview}</p>
+        <p className="mt-2 text-small text-ink-2">{previewText}</p>
       )}
 
       <div className="mt-3 flex flex-wrap gap-2 print:hidden">
