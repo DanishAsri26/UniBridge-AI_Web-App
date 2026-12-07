@@ -33,12 +33,12 @@ export function VivaSetupForm({ started, initialContext, onStart }: VivaSetupFor
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <label htmlFor="viva-context" className="text-sm font-medium">
+        <label htmlFor="viva-context" className="text-small text-ink-2 font-medium">
           Your material (abstract / slides text)
         </label>
         <textarea
           id="viva-context"
-          className="min-h-40 w-full rounded-2xl border p-3 text-sm"
+          className="bg-canvas rounded-field border-line focus-visible:ring-ink min-h-40 w-full border p-4 text-body text-ink focus-visible:ring-2 focus-visible:ring-offset-2"
           placeholder="Paste your FYP abstract or slides text here…"
           value={context}
           onChange={(e) => setContext(e.target.value)}
@@ -47,12 +47,12 @@ export function VivaSetupForm({ started, initialContext, onStart }: VivaSetupFor
           <Button variant="outline" size="sm" onClick={() => setContext(FYP_SAMPLE)}>
             Use FYP sample
           </Button>
-          <span className={`text-xs ${tooLong ? "text-red-600" : "text-muted-foreground"}`}>
+          <span className={`text-label ${tooLong ? "text-revision-strong" : "text-ink-2"}`}>
             {context.length}/{VIVA_MAX_CONTEXT_CHARS} characters
           </span>
         </div>
         {tooLong && (
-          <p className="text-xs text-red-600">
+          <p className="text-small text-revision-strong">
             Material is too long — trim it to {VIVA_MAX_CONTEXT_CHARS} characters or fewer.
           </p>
         )}
@@ -60,9 +60,9 @@ export function VivaSetupForm({ started, initialContext, onStart }: VivaSetupFor
 
       <div className="grid gap-4 sm:grid-cols-2">
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Examiner persona</legend>
+          <legend className="text-small text-ink-2 font-medium">Examiner persona</legend>
           {(["friendly", "strict"] as const).map((p) => (
-            <label key={p} className="flex items-center gap-2 text-sm">
+            <label key={p} className="flex items-center gap-2 text-body text-ink">
               <input
                 type="radio"
                 name="persona"
@@ -70,7 +70,7 @@ export function VivaSetupForm({ started, initialContext, onStart }: VivaSetupFor
                 onChange={() => setPersona(p)}
               />
               {VIVA_PERSONA_LABELS[p]}
-              <span className="text-xs text-muted-foreground">
+              <span className="text-label text-ink-2">
                 {p === "friendly" ? "encouraging, hints allowed" : "probing, no hints"}
               </span>
             </label>
@@ -78,9 +78,9 @@ export function VivaSetupForm({ started, initialContext, onStart }: VivaSetupFor
         </fieldset>
 
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Viva language</legend>
+          <legend className="text-small text-ink-2 font-medium">Viva language</legend>
           {(["en", "ms"] as const).map((l) => (
-            <label key={l} className="flex items-center gap-2 text-sm">
+            <label key={l} className="flex items-center gap-2 text-body text-ink">
               <input
                 type="radio"
                 name="language"

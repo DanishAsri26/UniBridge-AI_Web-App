@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RotateCcw } from "lucide-react";
+import { Mascot } from "./mascot";
 
 /**
  * Loading / error / empty states (design guide section 7). One component,
@@ -13,7 +14,14 @@ export type StateBlockProps =
       message: string;
       onRetry: () => void;
     }
-  | { variant: "empty"; message: string; sampleHref: string; sampleLabel: string };
+  | {
+      variant: "empty";
+      message: string;
+      sampleHref: string;
+      sampleLabel: string;
+      /** Mascot speech-bubble text; each feature passes its own. */
+      mascotHint?: string;
+    };
 
 export function StateBlock(props: StateBlockProps) {
   if (props.variant === "loading") {
@@ -33,7 +41,10 @@ export function StateBlock(props: StateBlockProps) {
   if (props.variant === "error") {
     return (
       <div className="bg-panel rounded-card flex flex-col items-start gap-4 p-6" role="alert">
-        <p className="text-body text-ink">{props.message}</p>
+        <div className="flex items-center gap-4">
+          <Mascot name="crying" size="md" alt="" />
+          <p className="text-body text-ink">{props.message}</p>
+        </div>
         <button
           type="button"
           onClick={props.onRetry}
@@ -47,11 +58,14 @@ export function StateBlock(props: StateBlockProps) {
   }
 
   return (
-    <div className="bg-panel rounded-card p-6">
-      <p className="text-body text-ink">{props.message}</p>
+    <div className="bg-panel rounded-card flex flex-col gap-4 p-6">
+      <div className="flex items-center gap-4">
+        <Mascot name="quiet" size="md" speech={props.mascotHint ?? "Paste something to start!"} />
+        <p className="text-body text-ink">{props.message}</p>
+      </div>
       <Link
         href={props.sampleHref}
-        className="text-ink focus-visible:ring-ink rounded-card focus-visible:ring-2 focus-visible:ring-offset-2 mt-4 inline-flex h-11 items-center px-5 font-semibold underline underline-offset-4"
+        className="text-ink focus-visible:ring-ink rounded-card focus-visible:ring-2 focus-visible:ring-offset-2 inline-flex h-11 items-center px-5 font-semibold underline underline-offset-4 self-start"
       >
         {props.sampleLabel}
       </Link>

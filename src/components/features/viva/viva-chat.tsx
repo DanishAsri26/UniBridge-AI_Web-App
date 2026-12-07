@@ -65,39 +65,39 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry, scor
     <div className="space-y-3">
       {/* Progress: always visible */}
       <div className="space-y-1">
-        <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+        <div className="text-label text-ink-2 flex items-center justify-between font-medium">
           <span>
             {roundOver ? "Round complete" : `Question ${questionNumber} of ${VIVA_MAX_QUESTIONS}`}
           </span>
           <span>{progress}%</span>
         </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+        <div className="bg-panel rounded-full h-1.5 w-full overflow-hidden">
           <div
-            className="h-full rounded-full bg-primary transition-all motion-reduce:transition-none"
+            className="bg-viva-strong rounded-full h-full motion-reduce:transition-none transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
-      {/* Bubbles */}
+      {/* Bubbles: examiner = Viva pastel with square top-left corner, student = white, right-aligned (design guide section 5) */}
       <div className="space-y-3">
         {state.messages.map((m, i) =>
           m.role === "examiner" ? (
-            <div key={i} className="max-w-[85%] rounded-2xl rounded-tl-none border p-4">
-              <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <div key={i} className="bg-viva rounded-card rounded-tl-none border border-line max-w-[85%] p-4">
+              <p className="text-label text-ink-2 mb-1 uppercase tracking-wide">
                 {VIVA_PERSONA_LABELS[m.persona]}
               </p>
-              <p className="text-[16px] leading-relaxed whitespace-pre-wrap" lang={m.language === "ms" ? "ms" : undefined}>
+              <p className="text-body text-ink leading-relaxed whitespace-pre-wrap" lang={m.language === "ms" ? "ms" : undefined}>
                 {m.text || (m.streaming ? "…" : "")}
-                {m.streaming && m.text && <span className="animate-pulse motion-reduce:animate-none">▍</span>}
+                {m.streaming && m.text && <span className="animate-pulse motion-reduce:animate-none" aria-hidden>▍</span>}
               </p>
             </div>
           ) : (
-            <div key={i} className="ml-auto max-w-[85%] rounded-2xl border bg-card p-4">
-              <p className="mb-1 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <div key={i} className="bg-card border-line rounded-card ml-auto max-w-[85%] border p-4">
+              <p className="text-label text-ink-2 mb-1 text-right uppercase tracking-wide">
                 You
               </p>
-              <p className="text-[16px] leading-relaxed whitespace-pre-wrap">{m.text}</p>
+              <p className="text-body text-ink leading-relaxed whitespace-pre-wrap">{m.text}</p>
             </div>
           ),
         )}
@@ -106,7 +106,7 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry, scor
 
       {/* Error + Retry: transcript kept */}
       {state.status === "error" && (
-        <p className="rounded-2xl border border-red-300 bg-red-50 p-3 text-sm text-red-900">
+        <p className="bg-revision text-ink rounded-card p-3 text-small" role="alert">
           {state.error}{" "}
           <button className="underline" onClick={onRetry}>
             Retry
@@ -117,7 +117,7 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry, scor
 
       {/* Stopped mid-question: the partial turn is not answerable, re-ask it. */}
       {needsRetry && (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="text-small text-ink-2 flex items-center gap-2">
           <span>The examiner&rsquo;s turn was stopped before finishing.</span>
           <Button variant="outline" size="sm" onClick={onRetry}>
             Retry
@@ -129,7 +129,7 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry, scor
       {canAnswer && (
         <div className="space-y-2">
           <textarea
-            className="min-h-24 w-full rounded-2xl border p-3 text-[16px]"
+            className="bg-canvas rounded-field border-line focus-visible:ring-ink min-h-24 w-full border p-3 text-body text-ink focus-visible:ring-2 focus-visible:ring-offset-2"
             placeholder="Type your answer…"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -143,10 +143,10 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry, scor
             <Button size="sm" disabled={draft.trim().length < 8 || busy} onClick={send}>
               Send answer
             </Button>
-            <span className={`text-xs ${draft.length >= VIVA_MAX_ANSWER_CHARS ? "text-red-600" : "text-muted-foreground"}`}>
+            <span className={`text-label ${draft.length >= VIVA_MAX_ANSWER_CHARS ? "text-revision-strong" : "text-ink-2"}`}>
               {draft.length}/{VIVA_MAX_ANSWER_CHARS}
             </span>
-            <span className="text-xs text-muted-foreground">
+            <span className="text-small text-ink-2">
               {draft.trim().length < 8
                 ? "Write at least 8 characters before sending."
                 : "⌘/Ctrl + Enter to send"}
@@ -165,7 +165,7 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry, scor
         <div className="space-y-3">
           {score.status === "scoring" && <VivaScorecardSkeleton />}
           {score.status === "error" && (
-            <p className="rounded-field border border-line bg-panel p-3 text-sm text-ink">
+            <p className="bg-revision text-ink rounded-field p-3 text-small" role="alert">
               {score.error}{" "}
               <button className="underline" onClick={score.onRetryScore}>
                 Retry

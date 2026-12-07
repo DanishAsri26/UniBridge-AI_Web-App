@@ -38,6 +38,7 @@ export function SampleGrid() {
             message="Nothing here for this filter yet. Try the sample lecture."
             sampleHref="/decoder?sample=cs-lecture-graphs"
             sampleLabel="Try the sample lecture"
+            mascotHint="Paste a lecture to start!"
           />
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
