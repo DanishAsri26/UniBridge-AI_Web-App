@@ -6,6 +6,7 @@ import { VivaSetupForm, type VivaSetup } from "@/components/features/viva/viva-s
 import { VivaChat } from "@/components/features/viva/viva-chat";
 import { useVivaTurn } from "@/components/features/viva/use-viva-turn";
 import { useVivaScore } from "@/components/features/viva/use-viva-score";
+import { VivaAccountPanel } from "@/components/features/viva/viva-account-panel";
 
 /**
  * Viva Simulator page (US-5/US-5b): setup form → 3-question streamed chat →
@@ -71,6 +72,8 @@ export default function VivaPage() {
         )}
       </header>
 
+      <VivaAccountPanel />
+
       {showSetup && setup ? (
         <VivaSetupForm
           started={false}
@@ -95,6 +98,8 @@ export default function VivaPage() {
             score: vivaScore.score,
             error: vivaScore.error,
             onRetryScore: vivaScore.retry,
+            saveStatus: vivaScore.saveStatus,
+            onRetrySave: vivaScore.retrySave,
             onTryAgain: tryAgain,
             onSwitchPersona: switchPersona,
           }}

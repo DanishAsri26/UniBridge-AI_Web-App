@@ -19,6 +19,8 @@ type VivaChatProps = {
     score: VivaScore | null;
     error: string;
     onRetryScore: () => void;
+    saveStatus: "idle" | "saving" | "saved" | "error";
+    onRetrySave: () => void;
     onTryAgain: () => void;
     onSwitchPersona: () => void;
   };
@@ -178,6 +180,8 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry, scor
               score={score.score}
               transcript={state.transcript}
               materialTitle={materialTitle}
+              saveStatus={score.saveStatus}
+              onRetrySave={score.onRetrySave}
               onTryAgain={score.onTryAgain}
               onSwitchPersona={score.onSwitchPersona}
             />
