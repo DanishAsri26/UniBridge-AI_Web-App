@@ -3,13 +3,15 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Home } from "lucide-react";
+import { History, Home } from "lucide-react";
 import { FEATURES } from "./features";
 
 /**
  * Left icon rail (≥ 768px) and bottom tab bar (< 768px), per
  * docs/design-guide.md section 4. Every icon-only button carries its name in
- * aria-label and title (tooltip) — section 7 accessibility.
+ * aria-label and title (tooltip) — section 7 accessibility. History is a page
+ * rather than a feature (no colour token of its own), so it joins the list
+ * here after the features instead of in features.ts.
  */
 export function AppRail() {
   const pathname = usePathname();
@@ -17,6 +19,7 @@ export function AppRail() {
   const items = [
     { name: "Home", href: "/dashboard", icon: Home },
     ...FEATURES.map((f) => ({ name: f.name, href: f.href, icon: f.icon })),
+    { name: "History", href: "/history", icon: History },
   ];
 
   const isActive = (href: string) =>
