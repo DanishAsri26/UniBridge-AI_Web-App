@@ -8,12 +8,19 @@ import type { VocabChange } from "./use-polisher-stream";
  * rose with strike-through, new word on polisher mint with 600 weight. The
  * reason is visible as small text (and on hover via the title attribute).
  */
-export function VocabList({ changes }: { changes: VocabChange[] }) {
+export function VocabList({ changes, missing }: { changes: VocabChange[]; missing?: boolean }) {
   return (
     <section aria-labelledby="vocab-heading" className="rounded-card bg-panel p-6">
       <h2 id="vocab-heading" className="text-h2 text-ink">
         Vocabulary changes ({changes.length})
       </h2>
+      {changes.length === 0 && (
+        <p className="text-small text-ink-2 mt-2">
+          {missing
+            ? "The model did not return the vocabulary list this time — your polished text is unaffected. Try polishing again for the word changes."
+            : "No vocabulary changes to show yet."}
+        </p>
+      )}
       <ul className="mt-4 flex flex-col gap-2">
         {changes.map((change, i) => (
           <li
