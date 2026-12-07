@@ -161,7 +161,10 @@ export function ProfileView() {
               <button
                 key={src}
                 type="button"
-                onClick={() => setAvatar(src)}
+                onClick={() => {
+                  setAvatar(src);
+                  window.dispatchEvent(new CustomEvent("unibridge-avatar-change", { detail: src }));
+                }}
                 aria-pressed={avatar === src}
                 aria-label={`Choose mascot avatar ${src.match(/maskot-(\d)/)?.[1]}`}
                 className={`h-16 w-16 overflow-hidden rounded-full transition-all ${

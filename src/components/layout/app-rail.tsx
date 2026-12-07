@@ -18,15 +18,32 @@ import { FEATURES } from "./features";
 export function AppRail() {
   const pathname = usePathname();
   const [signedIn, setSignedIn] = useState(false);
+  const [avatarSrc, setAvatarSrc] = useState("/assets/avatars/maskot-6.png");
 
   useEffect(() => {
     try {
       const supabase = getSupabaseBrowserClient();
-      supabase.auth.getUser().then(({ data }) => setSignedIn(!!data.user));
+      supabase.auth.getUser().then(({ data }) => {
+        setSignedIn(!!data.user);
+        const meta = (data.user?.user_metadata ?? {}) as { avatar?: string };
+        if (typeof meta.avatar === "string" && meta.avatar) setAvatarSrc(meta.avatar);
+      });
       const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
         setSignedIn(!!session);
+        const meta = (session?.user?.user_metadata ?? {}) as { avatar?: string };
+        if (typeof meta.avatar === "string" && meta.avatar) setAvatarSrc(meta.avatar);
       });
-      return () => sub.subscription.unsubscribe();
+      // Profile page dispatches this when the user picks a new avatar, so the
+      // rail updates instantly without waiting for an auth event.
+      const onAvatarChange = (e: Event) => {
+        const src = (e as CustomEvent<string>).detail;
+        if (typeof src === "string") setAvatarSrc(src);
+      };
+      window.addEventListener("unibridge-avatar-change", onAvatarChange);
+      return () => {
+        sub.subscription.unsubscribe();
+        window.removeEventListener("unibridge-avatar-change", onAvatarChange);
+      };
     } catch {
       // Supabase env vars missing (Demo Mode): stay signed-out UI.
     }
@@ -91,7 +108,7 @@ export function AppRail() {
           className="bg-canvas focus-visible:ring-ink focus-visible:ring-offset-panel focus-visible:ring-2 focus-visible:ring-offset-2 rounded-full flex h-11 w-11 items-center justify-center overflow-hidden"
         >
           <Image
-            src="/assets/avatars/maskot-6.png"
+            src={avatarSrc}
             alt=""
             width={44}
             height={44}

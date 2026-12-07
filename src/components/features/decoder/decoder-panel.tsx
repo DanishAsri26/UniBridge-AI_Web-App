@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { addRevisionItem, listRevisionItems } from "@/lib/revision";
 
 type PanelProps = {
   title: string;
@@ -12,6 +13,8 @@ type PanelProps = {
   accent: "rojak" | "exam";
   /** Name of the uploaded PDF, shown on the downloaded file's header. */
   sourceName?: string | null;
+  /** Revision sheet source label ("decoder"). */
+  revisionSource?: "decoder";
 };
 
 /**
@@ -81,14 +84,32 @@ export function downloadPanelPdf(title: string, subtitle: string, content: strin
  * One output panel. Auto-scrolls to the bottom while streaming and shows a
  * blinking caret at the end of the text.
  */
-export function DecoderPanel({ title, subtitle, content, streaming, accent, sourceName = null }: PanelProps) {
+export function DecoderPanel({
+  title,
+  subtitle,
+  content,
+  streaming,
+  accent,
+  sourceName = null,
+  revisionSource = "decoder",
+}: PanelProps) {
   const bodyRef = useRef<HTMLDivElement>(null);
+  const [addedToRevision, setAddedToRevision] = useState(false);
+
+  function addToRevisionSheet() {
+    const revisionTitle = `${title}${sourceName ? ` — ${sourceName}` : ""}`;
+    const existing = listRevisionItems().find(
+      (item) => item.title === revisionTitle && item.body === content,
+    );
+    if (!existing) {
+      addRevisionItem({ source: revisionSource, title: revisionTitle, body: content });
+    }
+    setAddedToRevision(true);
+  }
 
   useEffect(() => {
-    if (streaming && bodyRef.current) {
-      bodyRef.current.scrollTop = bodyRef.current.scrollHeight;
-    }
-  }, [content, streaming]);
+    if (streaming) setAddedToRevision(false);
+  }, [content]);
 
   const accentClasses =
     accent === "rojak"
@@ -104,13 +125,22 @@ export function DecoderPanel({ title, subtitle, content, streaming, accent, sour
           <p className="text-small text-ink-2">{subtitle}</p>
         </div>
         {content && !streaming && (
-          <button
-            onClick={() => downloadPanelPdf(title, subtitle, content, sourceName)}
-            className="bg-ink text-canvas hover:opacity-85 rounded-field shrink-0 px-3 py-1.5 text-xs font-semibold"
-            aria-label={`Download ${title} as PDF`}
-          >
-            ⬇ Download PDF
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              onClick={() => downloadPanelPdf(title, subtitle, content, sourceName)}
+              className="bg-ink text-canvas hover:opacity-85 rounded-field shrink-0 px-3 py-1.5 text-xs font-semibold"
+              aria-label={`Download ${title} as PDF`}
+            >
+              ⬇ Download PDF
+            </button>
+            <button
+              onClick={addToRevisionSheet}
+              className="border-line text-ink hover:bg-canvas rounded-field shrink-0 border px-3 py-1.5 text-xs font-medium"
+              aria-label={`Add ${title} to revision sheet`}
+            >
+              {addedToRevision ? "✓ In revision sheet" : "+ Add to revision sheet"}
+            </button>
+          </div>
         )}
       </header>
       <div ref={bodyRef} className="min-h-48 flex-1 overflow-y-auto text-body text-ink w-full">

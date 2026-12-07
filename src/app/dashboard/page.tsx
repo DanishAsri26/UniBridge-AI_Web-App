@@ -18,10 +18,10 @@ export default function DashboardPage() {
         <div className="flex flex-col gap-4">
           <div className="flex flex-col-reverse items-start justify-between gap-6 md:flex-row md:items-end">
             <div className="flex flex-col gap-4">
+              <DashboardGreeting />
               <h1 className="text-display">
                 Faham rojak, <span lang="ms">hantar formal.</span>
               </h1>
-              <DashboardGreeting />
               <p className="text-body text-ink-2 max-w-[70ch]">
                 Understand lectures in Manglish. Submit in Formal Malay or Academic English.
               </p>

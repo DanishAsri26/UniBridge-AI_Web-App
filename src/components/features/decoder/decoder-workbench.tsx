@@ -245,6 +245,7 @@ export function DecoderWorkbench({
             streaming={busy}
             accent="rojak"
             sourceName={pdfName}
+            revisionSource="decoder"
           />
         ) : (
           <DecoderPanel
@@ -254,6 +255,7 @@ export function DecoderWorkbench({
             streaming={busy}
             accent="exam"
             sourceName={pdfName}
+            revisionSource="decoder"
           />
         )}
       </div>

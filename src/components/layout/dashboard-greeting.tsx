@@ -28,5 +28,5 @@ export function DashboardGreeting() {
   if (!name) {
     return <p className="text-small text-ink-2">Sign in to save your work and get a personal greeting.</p>;
   }
-  return <p className="text-small font-semibold text-ink">Hi {name}! 👋</p>;
+  return <p className="text-h2 font-semibold text-ink">Hi {name}! 👋</p>;
 }
