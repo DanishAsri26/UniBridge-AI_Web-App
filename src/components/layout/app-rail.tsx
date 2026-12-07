@@ -30,7 +30,7 @@ export function AppRail() {
       {/* Left rail (≥ 768px) */}
       <nav
         aria-label="Main navigation"
-        className="bg-panel rounded-panel sticky top-4 hidden h-[calc(100vh-2rem)] w-[88px] shrink-0 flex-col items-center justify-between py-4 md:flex"
+        className="bg-panel rounded-panel fixed left-4 top-4 hidden h-[calc(100vh-2rem)] w-[88px] shrink-0 flex-col items-center justify-between py-4 md:flex"
       >
         <div className="flex flex-col items-center gap-4">
           <Link
