@@ -18,6 +18,26 @@ export type RevisionItem = {
 };
 
 const STORAGE_KEY = "unibridge-revision-items-v1";
+
+/**
+ * Active storage scope: "" = Demo Mode (shared anonymous sheet), otherwise
+ * the signed-in user's id. Set via setRevisionScope() after the session is
+ * known; all reads/writes land in a per-user key so accounts never see each
+ * other's sheets.
+ */
+let activeUserId = "";
+
+export function setRevisionScope(userId: string | null): void {
+  const next = userId ?? "";
+  if (next !== activeUserId) {
+    activeUserId = next;
+    notifyIfChanged();
+  }
+}
+
+function scopedKey(): string {
+  return activeUserId ? `${STORAGE_KEY}:u:${activeUserId}` : `${STORAGE_KEY}:demo`;
+}
 const listeners = new Set<() => void>();
 
 function isBrowser(): boolean {
@@ -27,7 +47,7 @@ function isBrowser(): boolean {
 function readItems(): RevisionItem[] {
   if (!isBrowser()) return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(scopedKey());
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -61,7 +81,7 @@ function readItems(): RevisionItem[] {
 function writeItems(items: RevisionItem[]): void {
   if (!isBrowser()) return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    window.localStorage.setItem(scopedKey(), JSON.stringify(items));
   } catch {
     // Storage full or blocked: items stay in memory for this tab only.
   }
@@ -74,7 +94,7 @@ function notifyIfChanged(): void {
 
 /** Cross-tab sync: another tab changed the sheet, refresh subscribers. */
 function handleStorage(event: StorageEvent): void {
-  if (event.key === STORAGE_KEY) notifyIfChanged();
+  if (event.key === scopedKey()) notifyIfChanged();
 }
 
 if (isBrowser()) {

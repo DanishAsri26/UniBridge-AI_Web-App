@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import { setRevisionScope } from "@/lib/revision";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { useRevisionItems } from "./use-revision-items";
 import { RevisionCardList } from "./revision-card-list";
 import { RevisionEmptyState } from "./revision-empty-state";
@@ -11,6 +14,18 @@ import { RevisionEmptyState } from "./revision-empty-state";
  */
 export function RevisionWorkbench() {
   const items = useRevisionItems();
+
+  // Scope the store to the signed-in user (or demo when anonymous).
+  useEffect(() => {
+    try {
+      const supabase = getSupabaseBrowserClient();
+      supabase.auth.getUser().then(({ data }) => {
+        setRevisionScope(data.user?.id ?? null);
+      });
+    } catch {
+      setRevisionScope(null);
+    }
+  }, []);
 
   if (items === null) {
     return <p className="text-small text-ink-2">Loading your revision sheet…</p>;

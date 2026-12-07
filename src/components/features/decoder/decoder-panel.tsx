@@ -109,7 +109,7 @@ export function DecoderPanel({
 
   useEffect(() => {
     if (streaming) setAddedToRevision(false);
-  }, [content]);
+  }, [content, streaming]);
 
   const accentClasses =
     accent === "rojak"

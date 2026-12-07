@@ -3,7 +3,6 @@ import {
   vivaTurnRequestSchema,
   vivaTurnMessages,
   stripQuestionBlockFromClosing,
-  VIVA_MAX_QUESTIONS,
 } from "@/lib/prompts/viva";
 
 export const maxDuration = 110;
