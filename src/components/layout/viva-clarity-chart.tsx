@@ -61,7 +61,7 @@ export function VivaClarityChart() {
         </p>
       </div>
 
-      <div className="bg-canvas rounded-field mx-auto w-full max-w-md p-3">
+      <div className="bg-canvas rounded-field w-full p-3">
         <div className="relative">
           <svg
             viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
