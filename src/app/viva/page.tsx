@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/layout/app-shell";
 import { Mascot } from "@/components/layout/mascot";
@@ -10,16 +11,36 @@ import { VivaChat } from "@/components/features/viva/viva-chat";
 import { useVivaTurn } from "@/components/features/viva/use-viva-turn";
 import { useVivaScore } from "@/components/features/viva/use-viva-score";
 import { VivaAccountPanel } from "@/components/features/viva/viva-account-panel";
+import { getSample } from "@/data/samples";
+import type { VivaPersona } from "@/lib/prompts/viva";
 
 /**
  * Viva Simulator page (US-5/US-5b): setup form → 3-question streamed chat →
  * scorecard (step 1.6, auto-scored when the round completes).
  */
 export default function VivaPage() {
+  const searchParams = useSearchParams();
   const [setup, setSetup] = useState<VivaSetup | null>(null);
   const [showSetup, setShowSetup] = useState(false);
   const { state, ask, answer, stop, reset } = useVivaTurn();
   const lastRequestRef = useRef<VivaSetup | null>(null);
+
+  // Dashboard card link: /viva?sample=<id> pre-fills the material and persona
+  // from that sample's defaults. Read once on mount; later param changes are ignored.
+  const [sampleContext, setSampleContext] = useState<string | null>(null);
+  const [samplePersona, setSamplePersona] = useState<VivaPersona | undefined>(undefined);
+  useEffect(() => {
+    const sampleId = searchParams.get("sample");
+    const sample = sampleId ? getSample(sampleId) : undefined;
+    if (sample?.feature === "viva") {
+      setSampleContext(sample.text);
+      // Sample persona ids ("friendly-tutor"/"strict-fyp-panel") map to the
+      // API enum ("friendly"/"strict") by prefix.
+      const p = sample.defaults?.vivaPersona;
+      setSamplePersona(p ? (p.startsWith("friendly") ? "friendly" : "strict") : undefined);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const busy = state.status === "asking";
   const roundOver = state.status === "done";
@@ -86,7 +107,12 @@ export default function VivaPage() {
         {showSetup && setup ? (
           <VivaSetupForm started={false} initialContext={setup.context} onStart={start} />
         ) : (
-          <VivaSetupForm started={setup !== null} onStart={start} />
+          <VivaSetupForm
+            started={setup !== null}
+            initialContext={sampleContext ?? undefined}
+            initialPersona={samplePersona}
+            onStart={start}
+          />
         )}
 
         {setup && !showSetup && (

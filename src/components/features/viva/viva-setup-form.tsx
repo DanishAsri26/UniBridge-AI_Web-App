@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { VIVA_PERSONA_LABELS, VIVA_MAX_CONTEXT_CHARS, type VivaLanguage, type VivaPersona } from "@/lib/prompts/viva";
 import { FYP_SAMPLE } from "./fyp-sample";
@@ -15,6 +15,8 @@ type VivaSetupFormProps = {
   started: boolean;
   /** Pre-filled material (used by "Switch persona" so the text is kept). */
   initialContext?: string;
+  /** Persona pre-selected from a sample's defaults (dashboard card link). */
+  initialPersona?: VivaPersona;
   onStart: (setup: VivaSetup) => void;
 };
 
@@ -22,10 +24,24 @@ type VivaSetupFormProps = {
  * Setup: paste material, pick persona and language, start the viva.
  * Hidden once the round starts (the chat takes over).
  */
-export function VivaSetupForm({ started, initialContext, onStart }: VivaSetupFormProps) {
-  const [persona, setPersona] = useState<VivaPersona>("friendly");
+export function VivaSetupForm({
+  started,
+  initialContext,
+  initialPersona,
+  onStart,
+}: VivaSetupFormProps) {
+  const [persona, setPersona] = useState<VivaPersona>(initialPersona ?? "friendly");
   const [language, setLanguage] = useState<VivaLanguage>("en");
   const [context, setContext] = useState(initialContext ?? "");
+  // The page's sample context arrives via an effect after first render (the
+  // ?sample= param is read client-side), so sync it in when it appears.
+  const initialContextRef = useRef(initialContext ?? "");
+  useEffect(() => {
+    if (initialContext && !initialContextRef.current) {
+      initialContextRef.current = initialContext;
+      setContext(initialContext);
+    }
+  }, [initialContext]);
   const tooLong = context.length > VIVA_MAX_CONTEXT_CHARS;
 
   if (started) return null;
