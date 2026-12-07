@@ -56,6 +56,7 @@ export function SampleGrid() {
                 feature={getFeature("revision")}
                 title="Revision sheet"
                 subtitle="Your study guide · 4 items ready to export"
+                href="/revision"
               />
             ) : null}
           </div>
