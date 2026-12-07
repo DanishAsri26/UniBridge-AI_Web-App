@@ -26,13 +26,16 @@ export function DecoderWorkbench({
   const [inputWarning, setInputWarning] = useState<string | null>(null);
   const [view, setView] = useState<"rojak" | "exam">("rojak");
   const [lecturerTips, setLecturerTips] = useState("");
+  const [extracting, setExtracting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { state, decode, stop } = useDecoderStream();
 
   async function onPickFile(file: File) {
+    setExtracting(true);
     setInputWarning(null);
     if (file.size > MAX_PDF_BYTES) {
       setInputWarning(`PDF is ${(file.size / 1024 / 1024).toFixed(1)} MB — limit is 10 MB.`);
+      setExtracting(false);
       return;
     }
     const form = new FormData();
@@ -129,9 +132,9 @@ export function DecoderWorkbench({
             disabled={busy}
             onClick={() => fileInputRef.current?.click()}
           >
-            {lectureText ? "Change PDF" : "Upload PDF"}
+            {extracting ? "Uploading…" : lectureText ? "Change PDF" : "Upload PDF"}
           </Button>
-          <Button size="sm" disabled={busy || !lectureText.trim()} onClick={() => void decode({ text: lectureText, lecturerTips })}>
+          <Button size="sm" disabled={busy || extracting || !lectureText.trim()} onClick={() => void decode({ text: lectureText, lecturerTips })}>
             {busy ? "Decoding…" : "Decode"}
           </Button>
           {busy && (
