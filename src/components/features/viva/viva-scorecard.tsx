@@ -132,7 +132,7 @@ export function VivaScorecard(props: VivaScorecardProps) {
         <p className="text-small text-ink-2">Saving to your account…</p>
       )}
       {props.saveStatus === "saved" && (
-        <p className="text-small text-ink-2">Saved to your account ✓</p>
+        <p className="text-small text-ink-2">Saved to your account.</p>
       )}
       {props.saveStatus === "error" && (
         <p className="text-small text-ink-2">

@@ -71,7 +71,7 @@ export default function VivaPage() {
           <div className="min-w-0 flex-1">
             <h1 className="text-h1 text-ink">Viva Simulator</h1>
             <p className="text-small text-ink-2">
-              Practice your viva with a Friendly Tutor or a Strict FYP Panel — 3 questions on your
+              Practise your viva with a Friendly Tutor or a Strict FYP Panel — 3 questions on your
               abstract or slides, then get a scorecard with tips.
             </p>
           </div>

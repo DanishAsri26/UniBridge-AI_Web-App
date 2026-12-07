@@ -34,7 +34,7 @@ export function VivaSetupForm({ started, initialContext, onStart }: VivaSetupFor
     <div className="space-y-4">
       <div className="space-y-2">
         <label htmlFor="viva-context" className="text-small text-ink-2 font-medium">
-          Your material (abstract / slides text)
+          Your material (abstract or slides text)
         </label>
         <textarea
           id="viva-context"
@@ -53,7 +53,7 @@ export function VivaSetupForm({ started, initialContext, onStart }: VivaSetupFor
         </div>
         {tooLong && (
           <p className="text-small text-revision-strong">
-            Material is too long — trim it to {VIVA_MAX_CONTEXT_CHARS} characters or fewer.
+            Your material is too long — trim it to {VIVA_MAX_CONTEXT_CHARS} characters or fewer.
           </p>
         )}
       </div>
@@ -71,7 +71,7 @@ export function VivaSetupForm({ started, initialContext, onStart }: VivaSetupFor
               />
               {VIVA_PERSONA_LABELS[p]}
               <span className="text-label text-ink-2">
-                {p === "friendly" ? "encouraging, hints allowed" : "probing, no hints"}
+                {p === "friendly" ? "Encouraging, hints allowed" : "Probing, no hints"}
               </span>
             </label>
           ))}
@@ -87,7 +87,7 @@ export function VivaSetupForm({ started, initialContext, onStart }: VivaSetupFor
                 checked={language === l}
                 onChange={() => setLanguage(l)}
               />
-              {l === "en" ? "English" : "Bahasa Melayu (formal academic)"}
+              {l === "en" ? "English" : "Bahasa Melayu (Formal academic)"}
             </label>
           ))}
         </fieldset>

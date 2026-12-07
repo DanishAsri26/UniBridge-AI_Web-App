@@ -66,7 +66,7 @@ export function PolisherWorkbench({
             )}
           </div>
           <p className="text-small text-ink-2">
-            Rough Manglish or English → formal Malay or Academic English, side by side.
+            Rough Manglish or English in, Formal Malay or Academic English out — side by side.
           </p>
         </div>
         <RegisterToggle value={target} onChange={setTarget} disabled={busy} />
@@ -150,7 +150,7 @@ export function PolisherWorkbench({
             </p>
           )}
           {!trimmed && !busy && text.length > 0 && (
-            <p className="text-small text-ink-2">Paste some text to polish first.</p>
+            <p className="text-small text-ink-2">Paste some text first.</p>
           )}
         </div>
       </div>
@@ -159,7 +159,7 @@ export function PolisherWorkbench({
         {state.status === "idle" && !state.polished ? (
           <StateBlock
             variant="empty"
-            message="Nothing polished yet. Try the MPU essay sample."
+            message="Nothing polished yet."
             sampleHref="/polisher?sample=mpu-essay-perpaduan"
             sampleLabel="Try the MPU essay sample"
             mascotHint="Paste your draft to start!"

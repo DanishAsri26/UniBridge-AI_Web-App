@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import Image from "next/image";
+import { Mascot } from "@/components/layout/mascot";
 
 /**
  * University sign-in (US-2): magic link via PKCE. The domain allowlist is
@@ -38,66 +39,109 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-6 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Sign in to UniBridge AI</h1>
-        <p className="text-sm text-muted-foreground">
-          We&rsquo;ll email you a magic link — no password needed.
-        </p>
-      </header>
+    <main className="bg-canvas text-ink flex min-h-screen flex-col items-center justify-center px-6 py-16">
+      <div className="flex w-full max-w-md flex-col items-center gap-8 text-center">
+        <Link
+          href="/"
+          aria-label="UniBridge AI home"
+          className="focus-visible:ring-ink rounded-card focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+        >
+          <Image
+            src="/assets/logo/unibridge-logo.png"
+            alt="UniBridge AI logo"
+            width={264}
+            height={132}
+            className="object-contain"
+            priority
+          />
+        </Link>
 
-      {status === "sent" ? (
-        <div className="space-y-3 rounded-2xl border p-5">
-          <p className="text-[16px]">
-            Check your inbox — a sign-in link is on its way to <strong>{email}</strong>.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            The link opens the app and signs you in automatically.
-          </p>
-        </div>
-      ) : (
-        <form onSubmit={sendMagicLink} className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="login-email" className="text-sm font-medium">
-              Email
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              required
-              className="w-full rounded-2xl border p-3 text-sm"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setError(null);
-              }}
-              disabled={status === "sending"}
+        <section className="rounded-card border border-line bg-card flex w-full flex-col gap-6 p-6 text-left">
+          <div className="flex flex-col items-center gap-4">
+            <Mascot
+              name="in-love"
+              size="lg"
+              speech="Jom sign in!"
+              bubbleSide="right"
+              mobile="show"
+              priority
             />
+            <header className="flex flex-col gap-1">
+              <h1 className="text-h2 text-ink">Sign in to UniBridge AI</h1>
+              <p className="text-small text-ink-2">
+                We&rsquo;ll email you a magic link — no password needed.
+              </p>
+            </header>
           </div>
 
-          {error && (
-            <div className="space-y-2 rounded-2xl border border-red-300 bg-red-50 p-3 text-sm text-red-900">
-              <p>{error}</p>
-              <Link href="/dashboard" className="underline">
-                Try Demo Mode
-              </Link>
+          {status === "sent" ? (
+            <div className="flex flex-col gap-2" role="status">
+              <p className="text-body text-ink">
+                Check your email — a sign-in link is on its way to{" "}
+                <strong>{email}</strong>.
+              </p>
+              <p className="text-small text-ink-2">
+                The link opens the app and signs you in automatically.
+              </p>
             </div>
+          ) : (
+            <form onSubmit={sendMagicLink} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-2">
+                <label htmlFor="login-email" className="text-label text-ink-2 uppercase">
+                  Email
+                </label>
+                <input
+                  id="login-email"
+                  type="email"
+                  required
+                  className="bg-canvas border-line focus-visible:ring-ink rounded-field w-full border p-4 text-body text-ink focus-visible:ring-2 focus-visible:ring-offset-2"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setError(null);
+                  }}
+                  disabled={status === "sending"}
+                />
+              </div>
+
+              {error && (
+                <div
+                  className="bg-revision text-ink rounded-field flex flex-col items-start gap-2 p-4"
+                  role="alert"
+                >
+                  <p className="text-small">{error}</p>
+                  <Link
+                    href="/dashboard"
+                    className="focus-visible:ring-ink rounded-full font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-offset-2"
+                  >
+                    Try Demo Mode
+                  </Link>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="bg-ink text-canvas focus-visible:ring-ink rounded-full h-11 w-full px-6 text-body font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50"
+                disabled={status === "sending" || !email.trim()}
+              >
+                {status === "sending" ? "Sending…" : "Send magic link"}
+              </button>
+            </form>
           )}
+        </section>
 
-          <Button type="submit" className="w-full" disabled={status === "sending" || !email.trim()}>
-            {status === "sending" ? "Sending…" : "Send magic link"}
-          </Button>
-        </form>
-      )}
-
-      <p className="text-sm text-muted-foreground">
-        No account needed for a quick try —{" "}
-        <Link href="/dashboard" className="underline">
-          use Demo Mode
-        </Link>{" "}
-        without signing in.
-      </p>
-    </div>
+        <p className="text-small text-ink-2">
+          No account needed for a quick try —{" "}
+          <Link
+            href="/dashboard"
+            className="text-ink focus-visible:ring-ink rounded-full font-semibold underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            back to Demo Mode
+          </Link>
+          .
+        </p>
+      </div>
+    </main>
   );
 }
