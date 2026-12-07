@@ -20,11 +20,17 @@ const profileSchema = z.object({
     .max(100)
     .optional()
     .transform((v) => (v && v.length > 0 ? v : undefined)),
+  /** Mascot avatar path; validated against the known list. */
+  avatar: z
+    .string()
+    .regex(/^\/assets\/avatars\/maskot-[1-9]\.png$/)
+    .optional(),
 });
 
 export async function PATCH(req: Request) {
   let fullName: string | undefined;
   let university: string | undefined;
+  let avatar: string | undefined;
   try {
     const body: unknown = await req.json().catch(() => null);
     if (typeof body !== "object" || body === null || Array.isArray(body)) {
@@ -34,11 +40,12 @@ export async function PATCH(req: Request) {
     if (!parsed.success) {
       return Response.json({ error: "Name and university must be 100 characters or fewer." }, { status: 400 });
     }
-    if (!parsed.data.fullName && !parsed.data.university) {
+    if (!parsed.data.fullName && !parsed.data.university && !parsed.data.avatar) {
       return Response.json({ error: "Nothing to update." }, { status: 400 });
     }
     fullName = parsed.data.fullName;
     university = parsed.data.university;
+    avatar = parsed.data.avatar;
   } catch {
     return Response.json({ error: "Invalid request." }, { status: 400 });
   }
@@ -52,9 +59,10 @@ export async function PATCH(req: Request) {
   }
 
   // 1) auth.user_metadata — the greeting reads from here.
-  const metadata: { full_name?: string; university?: string } = {};
+  const metadata: { full_name?: string; university?: string; avatar?: string } = {};
   if (fullName) metadata.full_name = fullName;
   if (university) metadata.university = university;
+  if (avatar) metadata.avatar = avatar;
   const { error: updateError } = await supabase.auth.updateUser({ data: metadata });
   if (updateError) {
     console.error("[api/auth/profile] updateUser failed:", updateError.message);
@@ -78,6 +86,7 @@ export async function PATCH(req: Request) {
     {
       fullName: userData.user?.user_metadata?.full_name ?? fullName ?? null,
       university: userData.user?.user_metadata?.university ?? university ?? null,
+      avatar: userData.user?.user_metadata?.avatar ?? avatar ?? null,
     },
     { headers: { "Cache-Control": "no-store" } },
   );
