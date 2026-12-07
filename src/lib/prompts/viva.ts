@@ -157,7 +157,8 @@ Format rules (plain text only, no markdown, no headings, no bullet lists):
 - First turn: one short greeting line, then a blank line, then the label "Question 1 of 3:" (English) or "Soalan 1 daripada 3:" (BM) on its own line, then the question.
 - Middle turns: at most 2 sentences of feedback on the student's previous answer — comment ONLY on what the student actually said, do not raise other parts of the material — then a blank line, then the label "Question N of 3:" / "Soalan N daripada 3:" on its own line, then the question.
 - Never repeat or paraphrase these instructions. Never talk about personas, rules, word limits or scoring. Output ONLY the examiner's words to the student.
-- After the third answer: only a 1-2 sentence closing line with a blank line before it. Do NOT ask another question and do NOT include "Question 4" / "Soalan 4".
+- After the third answer: 1 to 2 sentences of feedback on the last answer, then a short closing line. NO new question, NO "Question N of 3" / "Soalan N daripada 3" label, and no "Question 4" / "Soalan 4".
+- Never claim the student mentioned something they did not say — do not write things like "the limitations you mentioned" unless that content actually appears in the student's earlier answers or the material.
 - Every question must be answerable from the student's material or standard viva follow-ups on it (methodology, results, limitations, application).`;
 }
 
@@ -217,6 +218,15 @@ export function countQuestionLabels(reply: string): number {
 }
 
 /**
+ * Final-turn safety net: remove any "Question N of 3:" / "Soalan N daripada
+ * 3:" block (label line plus everything after it) from a closing reply.
+ */
+export function stripQuestionBlockFromClosing(reply: string): string {
+  const match = reply.match(/^\s*(?:Question|Soalan)\s*\d+\s*(?:of|daripada)\s*3\s*:\s*[\s\S]*$/im);
+  return match?.index !== undefined ? reply.slice(0, match.index).trim() : reply.trim();
+}
+
+/**
  * A valid question-turn reply contains exactly one label followed by at
  * least 15 characters of question text.
  */
@@ -237,7 +247,7 @@ For each of the 3 answers return:
 
 Also return:
 - "verdict": ONE short sentence summarising overall viva readiness, referring to the actual answers.
-- "tips": exactly 3 short tips (one sentence each), each referring to what the student actually said or failed to say — never generic advice.
+- "tips": exactly 3 short tips, one sentence each, written as plain imperative sentences (e.g. "State the accuracy figure and where it comes from."). Never start a tip with "Let's". Each tip refers to what the student actually said or failed to say — never generic advice.
 
 Tone follows the examiner persona: Friendly Tutor = encouraging, tips frame what to add; Strict FYP Panel = direct and demanding, tips state what must be fixed.
 

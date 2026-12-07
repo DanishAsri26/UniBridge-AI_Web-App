@@ -2,6 +2,7 @@ import { streamChat, modelFast } from "@/lib/ilmu";
 import {
   vivaTurnRequestSchema,
   vivaTurnMessages,
+  stripQuestionBlockFromClosing,
   VIVA_MAX_QUESTIONS,
 } from "@/lib/prompts/viva";
 
@@ -47,6 +48,10 @@ export async function POST(req: Request) {
     `[api/viva/turn] persona=${persona} language=${language} transcript=${transcript.length}/${VIVA_MAX_QUESTIONS}`,
   );
 
+  // Final turn: the reply must be feedback + closing only. Buffer the whole
+  // stream and strip any "Question N of 3" block the model adds by mistake.
+  const isFinalTurn = transcript.length >= VIVA_MAX_QUESTIONS;
+
   try {
     const stream = streamChat({
       model: modelFast(),
@@ -59,6 +64,20 @@ export async function POST(req: Request) {
     return new Response(
       new ReadableStream<string>({
         async start(controller) {
+          if (isFinalTurn) {
+            try {
+              let text = first.done ? "" : first.value;
+              if (!first.done) {
+                for await (const delta of stream) text += delta;
+              }
+              controller.enqueue(stripQuestionBlockFromClosing(text));
+            } catch (e) {
+              controller.error(e);
+              return;
+            }
+            controller.close();
+            return;
+          }
           if (!first.done) controller.enqueue(first.value);
           try {
             for await (const delta of stream) controller.enqueue(delta);
