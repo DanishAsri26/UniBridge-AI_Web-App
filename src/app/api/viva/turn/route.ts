@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return Response.json({ error: "Invalid viva request payload." }, { status: 400 });
   }
-  const { persona, language, context, transcript } = parsed.data;
+  const { persona, language, context, transcript, questionCount } = parsed.data;
 
   // Out-of-order / incomplete transcripts: every prior turn must have an answer.
   if (transcript.some((t) => !t.answer.trim() || !t.question.trim())) {
@@ -37,25 +37,25 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
-  if (transcript.length > VIVA_MAX_QUESTIONS) {
+  if (transcript.length > questionCount) {
     return Response.json(
-      { error: `A viva has at most ${VIVA_MAX_QUESTIONS} questions.` },
+      { error: `A viva round has at most ${questionCount} questions.` },
       { status: 400 },
     );
   }
 
   console.log(
-    `[api/viva/turn] persona=${persona} language=${language} transcript=${transcript.length}/${VIVA_MAX_QUESTIONS}`,
+    `[api/viva/turn] persona=${persona} language=${language} transcript=${transcript.length}/${questionCount}`,
   );
 
   // Final turn: the reply must be feedback + closing only. Buffer the whole
   // stream and strip any "Question N of 3" block the model adds by mistake.
-  const isFinalTurn = transcript.length >= VIVA_MAX_QUESTIONS;
+  const isFinalTurn = transcript.length >= questionCount;
 
   try {
     const stream = streamChat({
       model: modelFast(),
-      messages: vivaTurnMessages({ persona, language, context, transcript }),
+      messages: vivaTurnMessages({ persona, language, context, transcript, questionCount }),
       temperature: 1.0,
       signal: req.signal,
     });

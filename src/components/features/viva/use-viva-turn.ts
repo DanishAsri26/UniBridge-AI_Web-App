@@ -66,7 +66,7 @@ export function useVivaTurn() {
    * `answer()` records a new turn and asks the next question in one go. */
   const ask = useCallback(
     async (
-      input: { persona: VivaPersona; language: VivaLanguage; context: string },
+      input: { persona: VivaPersona; language: VivaLanguage; context: string; questionCount: number },
       transcriptOverride?: VivaTurn[],
     ) => {
       const transcript = transcriptOverride ?? state.transcript;
@@ -93,6 +93,7 @@ export function useVivaTurn() {
             persona: input.persona,
             language: input.language,
             context: input.context,
+            questionCount: input.questionCount,
             transcript,
           }),
           signal: controller.signal,
@@ -153,7 +154,7 @@ export function useVivaTurn() {
   /** Submit the student's answer to the last streamed question and ask the next one.
    * The transcript is computed once and used for both state and the request. */
   const answer = useCallback(
-    async (answerText: string, input: { persona: VivaPersona; language: VivaLanguage; context: string }) => {
+    async (answerText: string, input: { persona: VivaPersona; language: VivaLanguage; context: string; questionCount: number }) => {
       const last = state.messages[state.messages.length - 1];
       if (last?.role !== "examiner" || !last.text.trim()) return;
       const nextTranscript = [...state.transcript, { question: last.text, answer: answerText }];

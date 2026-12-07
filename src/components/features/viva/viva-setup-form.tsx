@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { VIVA_PERSONA_LABELS, VIVA_MAX_CONTEXT_CHARS, type VivaLanguage, type VivaPersona } from "@/lib/prompts/viva";
+import { VIVA_PERSONA_LABELS, VIVA_MAX_CONTEXT_CHARS, VIVA_MAX_QUESTIONS, VIVA_QUESTION_COUNTS, type VivaLanguage, type VivaPersona } from "@/lib/prompts/viva";
 import { FYP_SAMPLE } from "./fyp-sample";
 
 export type VivaSetup = {
   persona: VivaPersona;
   language: VivaLanguage;
   context: string;
+  /** Chosen round length (3/5/10). */
+  questionCount: number;
 };
 
 type VivaSetupFormProps = {
@@ -32,6 +34,7 @@ export function VivaSetupForm({
 }: VivaSetupFormProps) {
   const [persona, setPersona] = useState<VivaPersona>(initialPersona ?? "friendly");
   const [language, setLanguage] = useState<VivaLanguage>("en");
+  const [questionCount, setQuestionCount] = useState<number>(VIVA_MAX_QUESTIONS);
   const [context, setContext] = useState(initialContext ?? "");
   // The page's sample context arrives via an effect after first render (the
   // ?sample= param is read client-side), so sync it in when it appears.
@@ -109,10 +112,31 @@ export function VivaSetupForm({
         </fieldset>
       </div>
 
+      <fieldset className="space-y-2">
+        <legend className="text-small text-ink-2 font-medium">Number of questions</legend>
+        <div className="flex flex-wrap gap-2">
+          {VIVA_QUESTION_COUNTS.map((count) => (
+            <button
+              key={count}
+              type="button"
+              onClick={() => setQuestionCount(count)}
+              aria-pressed={questionCount === count}
+              className={`rounded-field border px-4 py-1.5 text-body transition-colors ${
+                questionCount === count
+                  ? "bg-ink text-canvas border-ink font-semibold"
+                  : "bg-canvas border-line text-ink hover:bg-panel"
+              }`}
+            >
+              {count} questions
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
       <Button
         size="sm"
         disabled={!context.trim() || tooLong}
-        onClick={() => onStart({ persona, language, context })}
+        onClick={() => onStart({ persona, language, context, questionCount })}
       >
         Start viva
       </Button>
