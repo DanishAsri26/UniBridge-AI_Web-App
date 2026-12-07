@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { Suspense, useRef, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { AppShell } from "@/components/layout/app-shell";
@@ -18,7 +18,7 @@ import type { VivaPersona } from "@/lib/prompts/viva";
  * Viva Simulator page (US-5/US-5b): setup form → 3-question streamed chat →
  * scorecard (step 1.6, auto-scored when the round completes).
  */
-export default function VivaPage() {
+function VivaPageInner() {
   const searchParams = useSearchParams();
   const [setup, setSetup] = useState<VivaSetup | null>(null);
   const [showSetup, setShowSetup] = useState(false);
@@ -151,4 +151,12 @@ export default function VivaPage() {
 function materialTitle(context: string): string {
   const firstLine = context.trim().split("\n")[0] ?? "";
   return firstLine.length > 60 ? `${firstLine.slice(0, 57)}…` : firstLine || "Pasted material";
+}
+
+export default function VivaPage() {
+  return (
+    <Suspense fallback={null}>
+      <VivaPageInner />
+    </Suspense>
+  );
 }

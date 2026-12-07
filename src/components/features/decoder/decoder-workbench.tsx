@@ -13,9 +13,16 @@ import { DECODER_MAX_CHARS } from "@/lib/prompts/decoder";
  * Rojak Lecture Decoder: upload a lecture PDF, then choose which output to
  * read — Penjelasan Rojak or Exam Prediction — via buttons.
  */
-export function DecoderWorkbench({ initialText = "" }: { initialText?: string }) {
+export function DecoderWorkbench({
+  initialText = "",
+  initialName = null,
+}: {
+  initialText?: string;
+  /** Label shown for pre-filled text that came from a sample instead of a PDF. */
+  initialName?: string | null;
+}) {
   const [lectureText, setLectureText] = useState(initialText);
-  const [pdfName, setPdfName] = useState<string | null>(null);
+  const [pdfName, setPdfName] = useState<string | null>(initialName);
   const [inputWarning, setInputWarning] = useState<string | null>(null);
   const [view, setView] = useState<"rojak" | "exam">("rojak");
   const [lecturerTips, setLecturerTips] = useState("");
