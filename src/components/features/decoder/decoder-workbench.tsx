@@ -12,9 +12,10 @@ const SAMPLE_LECTURE = getSample("cs-lecture-graphs")?.text ?? "";
 /**
  * Rojak Lecture Decoder: paste lecture text (PDF upload wiring comes with the
  * dashboard samples in step 0.5/2.x), stream two panels side by side.
+ * `initialText` pre-fills the textarea when the page opens via `?sample=`.
  */
-export function DecoderWorkbench() {
-  const [lectureText, setLectureText] = useState("");
+export function DecoderWorkbench({ initialText = "" }: { initialText?: string }) {
+  const [lectureText, setLectureText] = useState(initialText);
   const [inputWarning, setInputWarning] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { state, decode, stop } = useDecoderStream();
@@ -44,7 +45,7 @@ export function DecoderWorkbench() {
   const busy = state.status === "decoding";
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-6">
+    <div className="flex flex-col gap-8">
       <header>
         <h1 className="text-2xl font-semibold">Rojak Lecture Decoder</h1>
         <p className="text-sm text-muted-foreground">

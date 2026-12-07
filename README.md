@@ -82,7 +82,7 @@ Full working rules live in [AGENTS.md](AGENTS.md).
 - **Next.js 15** (App Router) + React 19 + TypeScript — no `any`, functional components
 - **Tailwind CSS v4** + shadcn/ui (radix) + Lucide icons, design tokens only
 - **ILMU API** via the `openai` SDK (OpenAI-compatible), streaming everywhere the user waits
-- **Supabase** — auth (`.edu.my` magic link) + Postgres with RLS on every table
+- **Supabase** — auth (magic link: any valid email; optional ALLOWED_EMAIL_DOMAINS allowlist) + Postgres with RLS on every table
 - **unpdf** for PDF text extraction (first 10 pages, never raw PDFs to the model)
 - **Zod** for validation, **react-markdown** for rendering, **pnpm** as package manager
 - Deployed on **Vercel**

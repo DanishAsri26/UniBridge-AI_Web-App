@@ -2,10 +2,12 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { AppShell } from "@/components/layout/app-shell";
 import { VivaSetupForm, type VivaSetup } from "@/components/features/viva/viva-setup-form";
 import { VivaChat } from "@/components/features/viva/viva-chat";
 import { useVivaTurn } from "@/components/features/viva/use-viva-turn";
 import { useVivaScore } from "@/components/features/viva/use-viva-score";
+import { VivaAccountPanel } from "@/components/features/viva/viva-account-panel";
 
 /**
  * Viva Simulator page (US-5/US-5b): setup form → 3-question streamed chat →
@@ -58,52 +60,54 @@ export default function VivaPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-6">
-      <header className="flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Viva Simulator</h1>
-          <p className="text-sm text-muted-foreground">
-            Practice your viva with a Friendly Tutor or a Strict FYP Panel — 3 questions on your
-            abstract or slides, then get a scorecard with tips.
-          </p>
-        </div>
-        {setup && (
-          <Button variant="outline" size="sm" onClick={restart}>
-            Start over
-          </Button>
+    <AppShell>
+      <div className="flex flex-col gap-8">
+        <header className="flex items-start justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold">Viva Simulator</h1>
+            <p className="text-sm text-muted-foreground">
+              Practice your viva with a Friendly Tutor or a Strict FYP Panel — 3 questions on your
+              abstract or slides, then get a scorecard with tips.
+            </p>
+          </div>
+          {setup && (
+            <Button variant="outline" size="sm" onClick={restart}>
+              Start over
+            </Button>
+          )}
+        </header>
+
+        {showSetup && setup ? (
+          <VivaSetupForm started={false} initialContext={setup.context} onStart={start} />
+        ) : (
+          <VivaSetupForm started={setup !== null} onStart={start} />
         )}
-      </header>
 
-      {showSetup && setup ? (
-        <VivaSetupForm
-          started={false}
-          initialContext={setup.context}
-          onStart={start}
-        />
-      ) : (
-        <VivaSetupForm started={setup !== null} onStart={start} />
-      )}
+        {setup && !showSetup && (
+          <VivaChat
+            persona={setup.persona}
+            state={state}
+            busy={busy}
+            onAnswer={(text) => void answer(text, setup)}
+            onStop={stop}
+            onRetry={retry}
+            materialTitle={materialTitle(setup.context)}
+            score={{
+              status: vivaScore.status,
+              score: vivaScore.score,
+              error: vivaScore.error,
+              onRetryScore: vivaScore.retry,
+              saveStatus: vivaScore.saveStatus,
+              onRetrySave: vivaScore.retrySave,
+              onTryAgain: tryAgain,
+              onSwitchPersona: switchPersona,
+            }}
+          />
+        )}
+      </div>
 
-      {setup && !showSetup && (
-        <VivaChat
-          persona={setup.persona}
-          state={state}
-          busy={busy}
-          onAnswer={(text) => void answer(text, setup)}
-          onStop={stop}
-          onRetry={retry}
-          materialTitle={materialTitle(setup.context)}
-          score={{
-            status: vivaScore.status,
-            score: vivaScore.score,
-            error: vivaScore.error,
-            onRetryScore: vivaScore.retry,
-            onTryAgain: tryAgain,
-            onSwitchPersona: switchPersona,
-          }}
-        />
-      )}
-    </div>
+      <VivaAccountPanel />
+    </AppShell>
   );
 
   function retry() {

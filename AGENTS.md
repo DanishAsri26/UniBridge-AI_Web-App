@@ -17,7 +17,7 @@ docs/user-flows.md) is the top priority.
 - Next.js 15 (App Router), TypeScript, Tailwind CSS v4, shadcn/ui, Lucide icons
 - Next.js Route Handlers for all API logic
 - ILMU API via the `openai` npm SDK (OpenAI-compatible), base URL https://api.ilmu.ai/v1
-- Supabase Auth (magic link, .edu.my only) + Supabase Postgres
+- Supabase Auth (magic link, any valid email address (optional ALLOWED_EMAIL_DOMAINS allowlist)) + Supabase Postgres
 - unpdf for PDF text extraction, Zod for validation, react-markdown for rendering
 - Deployed on Vercel; package manager pnpm
 - All app code lives under `src/` (`src/app`, `src/components`, `src/lib`)
