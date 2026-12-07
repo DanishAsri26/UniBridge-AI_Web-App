@@ -60,7 +60,7 @@ export function StateBlock(props: StateBlockProps) {
   return (
     <div className="bg-panel rounded-card flex flex-col gap-4 p-6">
       <div className="flex items-center gap-4">
-        <Mascot name="quiet" size="md" speech={props.mascotHint ?? "Paste something to start!"} />
+        <Mascot name="quiet" size="md" speech={props.mascotHint ?? "Paste something to begin!"} />
         <p className="text-body text-ink">{props.message}</p>
       </div>
       <Link

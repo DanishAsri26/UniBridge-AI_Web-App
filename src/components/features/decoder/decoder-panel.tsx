@@ -46,7 +46,7 @@ export function DecoderPanel({ title, subtitle, content, streaming, accent }: Pa
           </div>
         ) : (
           <p className="text-small text-ink-2 italic">
-            {streaming ? "Waiting for the first words…" : "Hasil akan muncul di sini."}
+            {streaming ? "Waiting for the first words…" : "Your results will appear here."}
           </p>
         )}
       </div>
