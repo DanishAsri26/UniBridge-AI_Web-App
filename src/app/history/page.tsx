@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { History } from "lucide-react";
+"use client";
+
 import { AppShell } from "@/components/layout/app-shell";
 import { DemoModePill } from "@/components/layout/demo-mode-pill";
 import { Mascot } from "@/components/layout/mascot";
 import { RecentWorkList } from "@/components/layout/recent-work-list";
 import { VivaClarityChart } from "@/components/layout/viva-clarity-chart";
+import { useVivaHistory } from "@/components/features/viva/use-viva-history";
 
 export const metadata: Metadata = { title: "History — UniBridge AI" };
 

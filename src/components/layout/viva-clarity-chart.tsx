@@ -31,8 +31,7 @@ const MAX_SCORE = 10;
 const KEY_ROUNDS = new Set(["R1", "R5", "R10"]);
 
 /** x position of round i (0-based) — one point per round, evenly spaced. */
-function xAt(i: number): number {
-  const count = VIVA_CLARITY_SCORES.length;
+function xAt(i: number, count: number): number {
   return PLOT.left + (i * (PLOT.right - PLOT.left)) / (count - 1);
 }
 
@@ -41,12 +40,19 @@ function yAt(score: number): number {
   return PLOT.bottom - (score / MAX_SCORE) * (PLOT.bottom - PLOT.top);
 }
 
-const POINTS = VIVA_CLARITY_SCORES.map((d, i) => ({ ...d, x: xAt(i), y: yAt(d.score) }));
-const LINE_PATH = POINTS.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
-const AREA_PATH = `${LINE_PATH} L ${POINTS[POINTS.length - 1].x} ${PLOT.bottom} L ${POINTS[0].x} ${PLOT.bottom} Z`;
 const GRID_SCORES = [0, 5, 10] as const;
 
-export function VivaClarityChart() {
+export function VivaClarityChart({
+  rounds = VIVA_CLARITY_SCORES.map((r) => ({ round: r.round, score: r.score })),
+  latestScore = VIVA_LATEST_SCORE,
+}: {
+  /** Scores oldest-first; omit for Demo Mode placeholder data. */
+  rounds?: { round: string; score: number }[];
+  latestScore?: string;
+} = {}) {
+  const POINTS = rounds.map((d, i) => ({ ...d, x: xAt(i, rounds.length), y: yAt(d.score) }));
+  const LINE_PATH = POINTS.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
+  const AREA_PATH = `${LINE_PATH} L ${POINTS[POINTS.length - 1].x} ${PLOT.bottom} L ${POINTS[0].x} ${PLOT.bottom} Z`;
   const viva = getFeature("viva");
   const latest = POINTS[POINTS.length - 1];
 
@@ -57,7 +63,7 @@ export function VivaClarityChart() {
           Viva clarity, last 10 rounds
         </h2>
         <p className={`text-small font-semibold ${viva.strongClass}`}>
-          {VIVA_LATEST_SCORE} latest
+          {latestScore} latest
         </p>
       </div>
 

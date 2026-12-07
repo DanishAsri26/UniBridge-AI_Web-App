@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { RecentWorkList } from "@/components/layout/recent-work-list";
+import { useVivaHistory } from "@/components/features/viva/use-viva-history";
 import { VivaClarityChart } from "@/components/layout/viva-clarity-chart";
 
 type ProfileState = {
@@ -29,6 +30,7 @@ const AVATAR_CHOICES = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(
  */
 export function ProfileView() {
   const router = useRouter();
+  const vivaHistory = useVivaHistory();
   const [profile, setProfile] = useState<ProfileState>({ status: "loading", user: null });
   const [fullName, setFullName] = useState("");
   const [university, setUniversity] = useState("");
@@ -230,7 +232,7 @@ export function ProfileView() {
       {/* History combined under the profile info (user request 2026-12-07). */}
       <section className="space-y-6">
         <div className="bg-viva rounded-card p-6">
-          <VivaClarityChart />
+          <VivaClarityChart rounds={vivaHistory.rounds} latestScore={vivaHistory.latestScore} />
         </div>
         <div className="bg-viva rounded-card p-6">
           <RecentWorkList />
