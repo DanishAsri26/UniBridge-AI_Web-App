@@ -2,10 +2,14 @@ import { streamChat, modelMain } from "@/lib/ilmu";
 import { decoderMessages } from "@/lib/prompts/decoder";
 import { extractResultSchema } from "@/lib/pdf";
 import { FALLBACK_AFTER_MS, getFallback, isFallbackEnabled } from "@/data/fallback";
+import { z } from "zod";
 
 export const maxDuration = 110;
 
-const decodeInputSchema = extractResultSchema.pick({ text: true });
+const decodeInputSchema = extractResultSchema.pick({ text: true }).extend({
+  /** Optional lecturer hints about the exam; woven into the Exam Prediction. */
+  lecturerTips: z.string().max(2000).nullish(),
+});
 
 /**
  * Decode request → which cached fallback applies (if any).
@@ -37,13 +41,14 @@ function fallbackStream(entry: NonNullable<ReturnType<typeof matchFallback>>): R
 
 export async function POST(req: Request) {
   let lectureText: string;
+  let lecturerTips: string | undefined;
   try {
     const body = decodeInputSchema.parse(await req.json());
     if (!body.text.trim()) {
       return Response.json({ error: "Lecture text is empty." }, { status: 400 });
     }
     lectureText = body.text;
-  } catch {
+    lecturerTips = body.lecturerTips?.trim() ? body.lecturerTips : undefined;  } catch {
     return Response.json({ error: "Invalid request body." }, { status: 400 });
   }
 
@@ -66,7 +71,7 @@ export async function POST(req: Request) {
     try {
       stream = streamChat({
         model: modelMain(),
-        messages: decoderMessages(lectureText),
+        messages: decoderMessages(lectureText, lecturerTips),
         reasoningEffort: "low",
       });
       await stream.next(); // touch the first token so key/permission errors throw here

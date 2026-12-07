@@ -1,9 +1,15 @@
 import { extractText, getDocumentProxy } from "unpdf";
 import { z } from "zod";
 
-/** Hard limits from the plan: 10 MB upload, first 10 pages extracted. */
+/**
+ * Upload limits: 10 MB file, up to MAX_PDF_PAGES pages extracted per decode.
+ * The page cap is generous (real lecture decks are big); the practical limit
+ * on how much the model sees is DECODER_MAX_CHARS in lib/prompts/decoder.ts —
+ * /api/extract reports the extracted character count so the UI can warn when
+ * that cap will cut content.
+ */
 export const MAX_PDF_BYTES = 10 * 1024 * 1024;
-export const MAX_PDF_PAGES = 10;
+export const MAX_PDF_PAGES = 100;
 
 export const extractResultSchema = z.object({
   text: z.string(),
@@ -45,9 +51,14 @@ export async function extractPdfText(bytes: Uint8Array): Promise<ExtractResult> 
   const pages = Math.min(totalPages, MAX_PDF_PAGES);
   const { text } = await extractText(pdf, { mergePages: false });
   // mergePages: false returns one string per page; keep only the pages we extract.
+  // Each page is tagged with its 1-based page number so the decoder can build a
+  // per-page explanation table (and the student can map explanations to slides).
   const pageTexts = (Array.isArray(text) ? text : [text]).slice(0, pages);
   const joined = pageTexts
-    .map((t) => t.replace(/\r\n/g, "\n").replace(/[ \t]+\n/g, "\n").trim())
+    .map((t, i) => {
+      const cleaned = t.replace(/\r\n/g, "\n").replace(/[ \t]+\n/g, "\n").trim();
+      return cleaned.length > 0 ? `[Page ${i + 1}]\n${cleaned}` : "";
+    })
     .filter((t) => t.length > 0)
     .join("\n\n");
 
