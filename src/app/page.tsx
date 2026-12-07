@@ -11,7 +11,7 @@ import { Mascot } from "@/components/layout/mascot";
 const TILE_LINES: Record<string, string> = {
   decoder: "English lectures in, Manglish explanations and exam summaries out.",
   polisher: "Rough Manglish notes into Formal Malay or Academic English.",
-  viva: "Practise your FYP viva with a friendly tutor or a strict panel.",
+  viva: "Practise your FYP viva with a Friendly Tutor or a Strict FYP Panel.",
 };
 
 export default function Home() {
@@ -81,7 +81,7 @@ export default function Home() {
         </div>
 
         <p className="text-small text-ink-2">
-          Demo Mode needs no login and no account — 3 sample materials are pre-loaded.
+          Demo Mode needs no login and no account — 3 samples are pre-loaded.
         </p>
       </div>
     </main>

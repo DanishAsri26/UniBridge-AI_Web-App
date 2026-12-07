@@ -111,14 +111,14 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry, scor
           <button className="underline" onClick={onRetry}>
             Retry
           </button>{" "}
-          — your answers are kept.
+          — your transcript is kept.
         </p>
       )}
 
       {/* Stopped mid-question: the partial turn is not answerable, re-ask it. */}
       {needsRetry && (
         <div className="text-small text-ink-2 flex items-center gap-2">
-          <span>The examiner&rsquo;s turn was stopped before finishing.</span>
+          <span>The examiner&rsquo;s question was cut off.</span>
           <Button variant="outline" size="sm" onClick={onRetry}>
             Retry
           </Button>
@@ -147,9 +147,9 @@ export function VivaChat({ persona, state, busy, onAnswer, onStop, onRetry, scor
               {draft.length}/{VIVA_MAX_ANSWER_CHARS}
             </span>
             <span className="text-small text-ink-2">
-              {draft.trim().length < 8
-                ? "Write at least 8 characters before sending."
-                : "⌘/Ctrl + Enter to send"}
+            {draft.trim().length < 8
+              ? "Write at least 8 characters before sending."
+              : "⌘ / Ctrl + Enter to send"}
             </span>
           </div>
         </div>

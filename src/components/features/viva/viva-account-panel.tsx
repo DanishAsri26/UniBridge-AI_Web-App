@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { VIVA_PERSONA_LABELS, type VivaPersona } from "@/lib/prompts/viva";
+import { VIVA_PERSONA_LABELS, VIVA_SCORE_SCALE, type VivaPersona } from "@/lib/prompts/viva";
 
 type SavedSession = {
   id: string;
@@ -67,8 +67,11 @@ export function VivaAccountPanel() {
 
   if (auth.kind === "anonymous") {
     return (
-      <p className="text-sm text-muted-foreground">
-        <Link href="/login" className="underline">
+      <p className="text-small text-ink-2">
+        <Link
+          href="/login"
+          className="text-ink font-semibold underline underline-offset-4"
+        >
           Sign in to save your rounds
         </Link>{" "}
         — Demo Mode works without an account.
@@ -77,10 +80,10 @@ export function VivaAccountPanel() {
   }
 
   return (
-    <div className="space-y-2 rounded-2xl border p-4">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
-          Signed in as <strong>{auth.email}</strong>
+    <div className="border-line bg-panel rounded-card flex flex-col gap-4 border p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-small text-ink-2">
+          Signed in as <span className="font-semibold text-ink">{auth.email}</span>
         </p>
         <Button variant="ghost" size="sm" onClick={() => void signOut()}>
           Sign out
@@ -88,15 +91,20 @@ export function VivaAccountPanel() {
       </div>
 
       {auth.sessions.length > 0 && (
-        <div className="space-y-1">
-          <p className="text-sm font-medium">My saved rounds</p>
-          <ul className="space-y-1 text-sm text-muted-foreground">
+        <div className="flex flex-col gap-3">
+          <h2 className="text-h2 text-ink">My saved rounds</h2>
+          <ul className="flex flex-col gap-3">
             {auth.sessions.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-2">
-                <span>
-                  {new Date(s.created_at).toLocaleString()} — {VIVA_PERSONA_LABELS[s.persona]}
+              <li
+                key={s.id}
+                className="bg-canvas rounded-field flex flex-wrap items-center justify-between gap-2 p-4"
+              >
+                <span className="text-small text-ink">
+                  {new Date(s.created_at).toLocaleString()} · {VIVA_PERSONA_LABELS[s.persona]}
                 </span>
-                <span>{s.overall_score !== null ? `${s.overall_score}/10` : "—"}</span>
+                <span className="text-small font-semibold text-viva-strong">
+                  {s.overall_score !== null ? `${s.overall_score} / ${VIVA_SCORE_SCALE}` : "—"}
+                </span>
               </li>
             ))}
           </ul>

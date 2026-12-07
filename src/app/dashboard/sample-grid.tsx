@@ -35,7 +35,7 @@ export function SampleGrid() {
         {isEmpty ? (
           <StateBlock
             variant="empty"
-            message="Nothing here for this filter yet. Try the sample lecture."
+            message="Nothing here for this filter yet."
             sampleHref="/decoder?sample=cs-lecture-graphs"
             sampleLabel="Try the sample lecture"
             mascotHint="Paste a lecture to start!"

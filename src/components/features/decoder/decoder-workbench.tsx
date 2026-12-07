@@ -55,7 +55,7 @@ export function DecoderWorkbench({ initialText = "" }: { initialText?: string })
         <div className="min-w-0 flex-1">
           <h1 className="text-h1 text-ink">Rojak Lecture Decoder</h1>
           <p className="text-small text-ink-2">
-            English lecture → Penjelasan Rojak (Manglish) + Exam Summary (English). Upload PDF atau paste teks.
+            English lecture in, Manglish explanation and English exam summary out.
           </p>
         </div>
         <Mascot name="excited" size="lg" speech="Paste your lecture, I decode!" />
@@ -104,7 +104,7 @@ export function DecoderWorkbench({ initialText = "" }: { initialText?: string })
         </div>
         {inputWarning && (
           <p className="bg-revision text-ink rounded-field p-3 text-small" role="alert">
-            ⚠ {inputWarning}
+            {inputWarning}
           </p>
         )}
         {state.status === "error" && (
