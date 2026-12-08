@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -28,6 +29,7 @@ export default function RootLayout({
         className={`${dmSans.variable} ${geistMono.variable} bg-canvas text-ink font-sans antialiased`}
       >
         {children}
+        <Analytics />
       </body>
     </html>
   );
